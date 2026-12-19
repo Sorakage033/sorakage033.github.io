@@ -17,7 +17,8 @@ from watermark import MAX_UPLOAD
 
 STUDIO = Path(__file__).resolve().parent
 PUBLIC = re.compile(
-    r"/(?:index\.html|assets/[\w-]+\.(?:webp|css|js)|gallery/(?:index\.html|gallery\.(?:json|css|js)"
+    r"/(?:index\.html|favicon\.ico|favicon\.png|apple-touch-icon\.png|assets/[\w-]+\.(?:webp|css|js)"
+    r"|gallery/(?:index\.html|gallery\.(?:json|css|js)"
     r"|(?:images|thumbs)/[a-f0-9]{16}\.webp))"
 )
 LOCK = threading.Lock()
@@ -65,7 +66,8 @@ class Handler(BaseHTTPRequestHandler):
             path = base / route[1:]
         if not path.is_file() or not path.resolve().is_relative_to(base.resolve()):
             return self.send_error(404)
-        mime = {".js": "text/javascript", ".webp": "image/webp", ".json": "application/json",
+        mime = {".ico": "image/x-icon", ".png": "image/png", ".webp": "image/webp",
+                ".js": "text/javascript", ".json": "application/json",
                 ".css": "text/css", ".html": "text/html; charset=utf-8"}[path.suffix]
         self.respond(path.read_bytes(), mime)
 
