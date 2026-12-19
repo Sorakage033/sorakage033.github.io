@@ -1,0 +1,139 @@
+"""Local gallery catalog. Raw images and the watermark register never enter Git."""
+import json
+import os
+import re
+import secrets
+from datetime import date
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.parse import urlsplit
+
+from watermark import detect, digest, process
+
+ROOT = Path(__file__).resolve().parents[1]
+PRIVATE = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "SorakageGallery"
+CATEGORIES = ("illustration", "portrait", "chibi", "design", "other")
+ID = re.compile(r"[a-f0-9]{16}")
+FIELDS = {"title": 100, "ja": 100, "en": 100, "artist": 80, "url": 500,
+          "date": 10, "category": 20, "tags": 160}
+
+
+def clean(values):
+    result = {}
+    for key, limit in FIELDS.items():
+        value = values.get(key, "")
+        if not isinstance(value, str) or len(value) > limit or re.search(r"[\x00-\x1f\x7f]", value):
+            raise ValueError(f"请检查 {key} 字段的格式和长度。")
+        result[key] = value.strip()
+    if not result["title"]:
+        raise ValueError("请填写一个公开的作品标题。")
+    if result["url"]:
+        link = urlsplit(result["url"])
+        if (link.scheme != "https" or not link.hostname or link.username is not None
+                or "\\" in result["url"] or re.search(r"\s", result["url"]) or not result["artist"]):
+            raise ValueError("请填写画师署名和完整的 https:// 主页链接。")
+    if result["date"]:
+        try:
+            result["date"] = date.fromisoformat(result["date"]).isoformat()
+        except ValueError:
+            raise ValueError("请选择有效的作品日期。") from None
+    if result["category"] not in CATEGORIES:
+        raise ValueError("请选择作品分类。")
+    result["tags"] = ", ".join(dict.fromkeys(
+        t.strip() for t in re.split("[,，、]", result["tags"]) if t.strip()))
+    if len(result["tags"]) > FIELDS["tags"]:
+        raise ValueError("标签过长，请精简。")
+    return result
+
+
+def write_json(path, value):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=path.parent,
+                            suffix=".tmp", delete=False) as f:
+        json.dump(value, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+        temp = Path(f.name)
+    try:
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+class Catalog:
+    def __init__(self, root=ROOT, private=PRIVATE):
+        self.root = root
+        self.gallery = root / "gallery"
+        self.manifest = self.gallery / "gallery.json"
+        self.register = private / "watermarks.json"
+        if private.resolve().is_relative_to(root.resolve()):
+            raise ValueError("请把私密编号表保存在仓库之外。")
+
+    def items(self):
+        items = json.loads(self.manifest.read_text("utf-8"))
+        seen = set()
+        for row in items:
+            key = row["id"]
+            if not ID.fullmatch(key) or key in seen:
+                raise ValueError("作品 ID 不合法或重复。")
+            seen.add(key)
+            if (row != dict(id=key, width=row["width"], height=row["height"], **clean(row))
+                    or not all(isinstance(row[k], int) and 0 < row[k] <= 3840 for k in ("width", "height"))):
+                raise ValueError("作品清单格式有误，请检查 gallery.json。")
+        return items
+
+    def records(self):
+        if not self.register.exists():
+            return {}
+        return json.loads(self.register.read_text("utf-8"))
+
+    def files(self, key):
+        if not ID.fullmatch(key):
+            raise ValueError("作品编号无效。")
+        return tuple(self.gallery / folder / (key + ".webp") for folder in ("images", "thumbs"))
+
+    def save(self, values, data):
+        fields = clean(values)
+        items = self.items()
+        records = self.records()
+        if data:
+            fingerprint = digest(data)
+            for record in records.values():
+                if fingerprint in (record["original"], *record["files"]):
+                    if any(row["id"] == record["id"] for row in items):
+                        raise ValueError("这张图片已导入，请在作品列表中编辑。")
+            key = secrets.token_hex(8)
+            code = f"SK{secrets.randbelow(1_000_000):06d}"
+            while code in records:
+                code = f"SK{secrets.randbelow(1_000_000):06d}"
+            full, thumb, (width, height) = process(data, code)
+            row = dict(id=key, width=width, height=height, **fields)
+            records[code] = dict(id=key, original=fingerprint, files=[digest(full), digest(thumb)])
+            created = []
+            try:
+                for path, image in zip(self.files(key), (full, thumb)):
+                    path.parent.mkdir(exist_ok=True)
+                    with path.open("xb") as stream:
+                        created.append(path)
+                        stream.write(image)
+                write_json(self.register, records)
+                write_json(self.manifest, [row, *items])
+            except Exception:
+                for path in created:
+                    path.unlink(missing_ok=True)
+                raise
+        else:
+            row = next((item for item in items if item["id"] == values.get("id")), None)
+            if row is None:
+                raise ValueError("请先选择作品。")
+            row.update(fields)
+            write_json(self.manifest, items)
+            code = next((c for c, r in records.items() if r["id"] == row["id"]), None)
+        return {"item": row, "code": code}
+
+    def inspect(self, data):
+        code = detect(data)
+        record = self.records().get(code)
+        if not record:
+            return {"code": code}
+        item = next((r for r in self.items() if r["id"] == record["id"]), None)
+        return {"code": code, "item": item, "exact": digest(data) in record["files"]}

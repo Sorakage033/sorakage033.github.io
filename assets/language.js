@@ -6,6 +6,7 @@ const messages = {
     description: "我是空影，一只生活在虚拟宇宙中的电子狐狸。在这里找到我的 VRChat 主页和社交链接。",
     navigation: "主导航",
     home: "首页",
+    gallery: "画廊",
     links: "社交链接",
     language: "网站语言",
     auto: "跟随浏览器",
@@ -22,6 +23,7 @@ const messages = {
     description: "仮想宇宙に暮らす電子キツネ、空影です。VRChat のプロフィールや SNS へのリンクをまとめました。",
     navigation: "メインナビゲーション",
     home: "ホーム",
+    gallery: "ギャラリー",
     links: "リンク",
     language: "表示言語",
     auto: "ブラウザの設定に合わせる",
@@ -38,6 +40,7 @@ const messages = {
     description: "I'm Sora Kage, a digital fox in a virtual universe. Find my VRChat profile and social links here.",
     navigation: "Main navigation",
     home: "Home",
+    gallery: "Gallery",
     links: "Links",
     language: "Language",
     auto: "Use browser language",
@@ -71,11 +74,34 @@ function readPreference() {
 }
 
 // The published Vue bundle mounts the static page synchronously on import.
-export function initLanguage() {
+export function initLanguage(renderGallery) {
   const nav = document.querySelector(".navbar");
-  const picker = document.getElementById("language-picker").content.cloneNode(true);
-  const select = picker.querySelector("select");
-  nav.querySelector(".nav-links").append(picker);
+  const home = nav.querySelector('[href$="#home"]');
+  const social = nav.querySelector('[href$="#social"]');
+  const gallery = home.cloneNode(false);
+  gallery.href = "/gallery/";
+  (renderGallery ? gallery : home).setAttribute("aria-current", "page");
+  social.before(gallery);
+  const picker = document.createElement("template");
+  picker.innerHTML = `
+  <label class="language-picker">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="9.5" />
+      <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+      <path d="M2.5 12h19" />
+    </svg>
+    <span class="language-name" aria-hidden="true"></span>
+    <span class="language-short" aria-hidden="true"></span>
+    <select aria-label="网站语言">
+      <option value="auto">跟随浏览器</option>
+      <option value="zh-CN" lang="zh-CN">简体中文</option>
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+    </select>
+  </label>
+  `;
+  const select = picker.content.querySelector("select");
+  nav.querySelector(".nav-links").append(picker.content);
   const year = new Date().getFullYear();
 
   function render(preference) {
@@ -89,13 +115,15 @@ export function initLanguage() {
     document.title = copy.title;
     document.querySelector('meta[name="description"]').content = copy.description;
     nav.setAttribute("aria-label", copy.navigation);
-    nav.querySelector('[href="#home"]').textContent = copy.home;
-    nav.querySelector('[href="#social"]').textContent = copy.links;
+    home.textContent = copy.home;
+    social.textContent = copy.links;
+    gallery.textContent = copy.gallery;
     nav.querySelector(".language-name").textContent = name;
     nav.querySelector(".language-short").textContent = copy.shortName;
     select.setAttribute("aria-label", `${copy.language} (${name})`);
     select.querySelector('[value="auto"]').textContent = copy.auto;
     select.value = preference;
+    if (renderGallery) return renderGallery(language);
 
     document.querySelector(".hero-title").textContent = copy.intro;
     document.querySelector(".hero-subtitle").textContent = copy.tagline;
@@ -117,6 +145,9 @@ export function initLanguage() {
 
   window.addEventListener("languagechange", () => {
     if (select.value === "auto") render("auto");
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) render(readPreference());
   });
   window.addEventListener("storage", (event) => {
     if (event.key === preferenceKey || event.key === null) render(readPreference());

@@ -20,6 +20,11 @@ html:lang(en) {
   place-items: center;
   min-width: 44px;
   min-height: 40px;
+  white-space: nowrap;
+}
+
+.navbar .nav-links a[aria-current="page"] {
+  color: #bf414a;
 }
 
 /* Keep the system picker for keyboard and touch, with a compact visible label. */
@@ -144,6 +149,20 @@ html:lang(en) {
 }
 
 @media (max-width: 480px) {
+  .navbar .nav-container {
+    gap: 6px;
+    padding-inline: 3vw;
+  }
+
+  .navbar .nav-links {
+    gap: 2vw;
+  }
+
+  .navbar .nav-links a {
+    min-width: 36px;
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+
   .language-picker {
     min-width: 72px;
     gap: 5px;
@@ -156,6 +175,18 @@ html:lang(en) {
 
   .language-short {
     display: inline;
+  }
+}
+
+@media (max-width: 400px) {
+  .language-picker {
+    min-width: 44px;
+    padding: 0;
+  }
+
+  .language-short,
+  .language-picker::after {
+    display: none;
   }
 }
 

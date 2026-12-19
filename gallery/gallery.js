@@ -1,0 +1,208 @@
+import { initLanguage } from "/assets/language.js?v=2";
+
+const copy = {
+  "zh-CN": {
+    title: "约稿画廊", intro: "每一位画师眼里的空影，都有一点不一样。",
+    empty: "第一批约稿正在整理中，过些日子再来看看吧。", back: "回到首页",
+    credit: "感谢每一位为我作画的画师。请勿擅自转载或使用作品。",
+    loading: "正在加载作品…", failed: "加载失败，请刷新页面重试。", reset: "清除筛选",
+    all: "全部", illustration: "插画", portrait: "头像", chibi: "Q 版", design: "设定图", other: "其他",
+    artist: "全部画师", year: "全部年份", sort: "按日期排序", latest: "最新在前", oldest: "最早在前",
+    count: n => n + " 幅作品", prev: "上一幅", next: "下一幅", close: "关闭", zoom: "放大", fit: "适应窗口",
+  },
+  ja: {
+    title: "ギャラリー", intro: "描いてくださる方によって、空影の表情も少しずつ変わります。",
+    empty: "ただいま作品を整理中です。もう少しお待ちください。", back: "ホームに戻る",
+    credit: "描いてくださった皆さまに感謝を込めて。作品の無断転載・使用はご遠慮ください。",
+    loading: "読み込み中…", failed: "読み込めませんでした。ページを再読み込みしてください。", reset: "絞り込みを解除",
+    all: "すべて", illustration: "イラスト", portrait: "アイコン", chibi: "ミニキャラ", design: "設定画", other: "その他",
+    artist: "すべての絵師", year: "すべての年", sort: "日付順", latest: "新しい順", oldest: "古い順",
+    count: n => "作品 " + n + " 点", prev: "前の作品", next: "次の作品", close: "閉じる", zoom: "拡大", fit: "全体を表示",
+  },
+  en: {
+    title: "Art Gallery", intro: "Each artist sees a slightly different side of Sora Kage.",
+    empty: "I’m putting together my first collection of commissions. Check back soon!", back: "Back home",
+    credit: "Thank you to all the artists who brought me to life. Please ask before using or reposting their work.",
+    loading: "Loading artwork…", failed: "Couldn’t load the artwork. Please refresh the page.", reset: "Clear filters",
+    all: "All", illustration: "Illustrations", portrait: "Icons", chibi: "Chibi", design: "Character sheets", other: "Other",
+    artist: "All artists", year: "All years", sort: "Sort by date", latest: "Newest first", oldest: "Oldest first",
+    count: n => n === 1 ? "1 artwork" : n + " artworks", prev: "Previous", next: "Next", close: "Close", zoom: "Zoom in", fit: "Fit to window",
+  },
+};
+const $ = selector => document.querySelector(selector);
+const viewer = $("#viewer"), stage = $("#stage"), large = $("#large");
+const artist = $("#artist"), year = $("#year"), sort = $("#sort");
+let lang, text, works, filtered, active, category = "all", failed = false;
+const title = item => item[lang] || item.title;
+const imageURL = (item, folder) => folder + "/" + item.id + ".webp";
+
+function element(tag, value, className) {
+  const el = document.createElement(tag);
+  if (value) el.textContent = value;
+  if (className) el.className = className;
+  return el;
+}
+
+function metadata(item) {
+  const line = element("div", "", "meta");
+  if (item.artist) {
+    const link = /^https:\/\/[^\s/]+/i.test(item.url);
+    const by = element(link ? "a" : "span", item.artist);
+    if (link) {
+      by.href = item.url;
+      by.target = "_blank";
+      by.rel = "noopener noreferrer";
+    }
+    line.append(by);
+  }
+  if (item.date) line.append(element("time", item.date.replaceAll("-", ".")));
+  return line;
+}
+
+// Reserve each image's original aspect ratio before lazy loading. The one-pixel
+// rows let the next card start immediately below the shortest column.
+const measure = new ResizeObserver(entries => {
+  for (const { target, borderBoxSize } of entries) {
+    const height = borderBoxSize?.[0]?.blockSize ?? target.offsetHeight;
+    if (height) target.parentElement.style.gridRowEnd = "span " + Math.ceil(height);
+  }
+});
+
+function card(item, index) {
+  const slot = element("article");
+  const content = element("div", "", "piece");
+  const button = element("button");
+  button.type = "button";
+  const image = new Image(item.width, item.height);
+  image.loading = index < 4 ? "eager" : "lazy";
+  image.alt = title(item);
+  image.src = imageURL(item, "thumbs");
+  button.append(image, element("strong", title(item)));
+  button.setAttribute("aria-label", title(item));
+  button.onclick = () => open(index);
+  content.append(button, metadata(item));
+  slot.append(content);
+  measure.observe(content, { box: "border-box" });
+  return slot;
+}
+
+function renderGrid() {
+  const dir = sort.value === "asc" ? 1 : -1;
+  filtered = works.filter(item =>
+    (category === "all" || category === item.category) &&
+    (!artist.value || artist.value === item.artist) &&
+    (!year.value || item.date.startsWith(year.value))
+  ).sort((a, b) => {
+    if (!a.date || !b.date) return Number(!a.date) - Number(!b.date);
+    return dir * a.date.localeCompare(b.date);
+  });
+  for (const button of $("#categories").children) {
+    button.setAttribute("aria-pressed", button.value === category);
+  }
+  $("#results").textContent = text.count(filtered.length);
+  $("#reset").hidden = !!filtered.length;
+  measure.disconnect();
+  $("#grid").replaceChildren(...filtered.map(card));
+}
+
+function options(select, values, label) {
+  const selected = select.value;
+  select.replaceChildren(new Option(label, ""), ...values.map(v => new Option(v, v)));
+  select.value = selected;
+  select.hidden = !values.length;
+}
+
+function render(language) {
+  lang = language;
+  text = copy[lang];
+  document.title = text.title + " · " + (lang === "en" ? "Sora Kage" : "空影");
+  $('meta[name="description"]').content = text.intro;
+  for (const node of document.querySelectorAll("[data-copy]")) node.textContent = text[node.dataset.copy];
+  for (const id of ["artist", "year", "sort", "prev", "next", "close", "zoom"]) {
+    $("#" + id).setAttribute("aria-label", text[id]);
+    $("#" + id).title = text[id];
+  }
+  const empty = works?.length === 0;
+  $("main").classList.toggle("empty", empty);
+  $(".print").hidden = $(".back").hidden = !empty;
+  $("#collection").hidden = !works?.length;
+  $("#notice").textContent = failed ? text.failed : !works ? text.loading : empty ? text.empty : "";
+  if (!works?.length) return;
+  const types = ["all", ...new Set(works.map(item => item.category))];
+  $("#categories").replaceChildren(...types.map(key => {
+    const button = element("button", text[key]);
+    button.type = "button";
+    button.value = key;
+    button.onclick = () => { category = key; renderGrid(); };
+    return button;
+  }));
+  const values = field => [...new Set(works.map(field).filter(Boolean))].sort();
+  options(artist, values(i => i.artist), text.artist);
+  options(year, values(i => i.date.slice(0, 4)).reverse(), text.year);
+  renderGrid();
+  if (viewer.open) open(active);
+}
+
+$("#filters").onchange = renderGrid;
+$("#filters").onsubmit = event => event.preventDefault();
+$("#reset").onclick = () => {
+  category = "all";
+  artist.value = year.value = "";
+  renderGrid();
+};
+
+function zoom(enabled) {
+  stage.classList.toggle("zoomed", enabled);
+  const label = enabled ? text.fit : text.zoom;
+  $("#zoom").setAttribute("aria-label", label);
+  $("#zoom").title = label;
+  $("#zoom").setAttribute("aria-pressed", enabled);
+  stage.scrollTop = enabled ? (stage.scrollHeight - stage.clientHeight) / 2 : 0;
+  stage.scrollLeft = enabled ? (stage.scrollWidth - stage.clientWidth) / 2 : 0;
+}
+
+function open(index) {
+  active = (index + filtered.length) % filtered.length;
+  const item = filtered[active];
+  $("#position").textContent = (active + 1) + " / " + filtered.length;
+  $("#prev").hidden = $("#next").hidden = filtered.length < 2;
+  $("#name").textContent = large.alt = title(item);
+  $("#info").replaceChildren(metadata(item));
+  $("#tags").textContent = [text[item.category], ...item.tags.split(", ").filter(Boolean)].join("  ·  ");
+  $("#broken").hidden = true;
+  large.hidden = false;
+  large.src = imageURL(item, "images");
+  if (!viewer.open) viewer.showModal();
+  zoom(false);
+}
+
+large.onerror = () => { large.hidden = true; $("#broken").hidden = false; };
+$("#close").onclick = () => viewer.close();
+$("#zoom").onclick = large.onclick = () => zoom(!stage.classList.contains("zoomed"));
+$("#prev").onclick = () => open(active - 1);
+$("#next").onclick = () => open(active + 1);
+viewer.onkeydown = event => {
+  if (stage.classList.contains("zoomed")) return;
+  if (event.key === "ArrowLeft") open(active - 1);
+  if (event.key === "ArrowRight") open(active + 1);
+};
+let start;
+stage.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
+stage.ontouchend = e => {
+  if (!start || stage.classList.contains("zoomed")) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) open(active + (dx < 0 ? 1 : -1));
+};
+
+initLanguage(render);
+try {
+  const response = await fetch("gallery.json", { cache: "no-cache" });
+  if (!response.ok) throw Error(response.status);
+  const items = await response.json();
+  if (!Array.isArray(items) || items.some(item => !/^[a-f0-9]{16}$/.test(item.id))) throw Error("Invalid catalog");
+  works = items;
+} catch {
+  failed = true;
+}
+render(lang);

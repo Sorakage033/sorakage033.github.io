@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+Thumbs.db
+*.tmp
+# Only exported WebP pairs and the public catalog belong in the site.
+originals/
+private/
+watermarks.json*
+*.ckpt
+/gallery/images/*
+!/gallery/images/*.webp
+/gallery/thumbs/*
+!/gallery/thumbs/*.webp

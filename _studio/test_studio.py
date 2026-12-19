@@ -1,0 +1,126 @@
+"""Run with the gallery venv. Tests write only into temporary directories."""
+import io
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+from catalog import Catalog, ROOT, clean
+import publish
+import watermark
+
+META = dict(title="空影", en="Sora", artist="Example", category="illustration",
+            url="https://example.org/", date="2024-02-29", tags="春，夏, 春")
+
+
+class GalleryTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        self.catalog = Catalog(base / "repo", base / "private")
+        self.catalog.gallery.mkdir(parents=True)
+        self.catalog.manifest.write_text("[]", "utf-8")
+
+    def test_metadata(self):
+        self.assertEqual(clean(META)["tags"], "春, 夏")
+        for key, value in [("url", "javascript:alert(1)"), ("date", "2023-02-29"),
+                           ("category", "../"), ("artist", ""), ("title", " ")]:
+            with self.assertRaises(ValueError):
+                clean({**META, key: value})
+        with self.assertRaises(ValueError):
+            self.catalog.files("../test")
+        with self.assertRaises(ValueError):
+            Catalog(self.catalog.root, self.catalog.gallery)
+
+    def test_fail_closed(self):
+        with self.assertRaises(ValueError):
+            self.catalog.save(META, b"not an image")
+        with patch("watermark.engine") as engine:
+            engine().encode.side_effect = lambda im, code, **kw: im
+            engine().decode.return_value = ("SK999999", True, 1)
+            with patch("catalog.secrets.randbelow", return_value=1):
+                stream = io.BytesIO()
+                Image.new("RGB", (320, 320)).save(stream, "PNG")
+                with self.assertRaisesRegex(ValueError, "未能回读"):
+                    self.catalog.save(META, stream.getvalue())
+        self.assertEqual(list(self.catalog.gallery.iterdir()), [self.catalog.manifest])
+        self.assertEqual(self.catalog.records(), {})
+
+    def test_real_transparent(self):
+        original = (ROOT / "assets/main-Dxf-bem1.webp").read_bytes()
+        saved = self.catalog.save(META, original)
+        code, row = saved["code"], saved["item"]
+        paths = self.catalog.files(row["id"])
+        self.assertRegex(code, r"^SK[0-9]{6}$")
+        self.assertEqual((row["width"], row["height"]), (3607, 2465))
+        self.assertNotIn(code, self.catalog.manifest.read_text("utf-8"))
+        self.assertEqual(json.loads(self.catalog.register.read_bytes())[code]["id"], row["id"])
+        for path, size in zip(paths, (3607, 640)):
+            self.assertEqual(self.catalog.inspect(path.read_bytes()), {"code": code, "item": row, "exact": True})
+            with Image.open(path) as im:
+                self.assertEqual((im.format, im.mode, max(im.size)), ("WEBP", "RGBA", size))
+        with self.assertRaisesRegex(ValueError, "已导入"):
+            self.catalog.save(META, original)
+        self.catalog.save({**row, "title": "Edited"}, None)
+        self.assertEqual(self.catalog.inspect(paths[0].read_bytes())["item"]["title"], "Edited")
+
+    def test_real_resize_and_orientation(self):
+        exif = Image.Exif()
+        exif[274] = 6
+        exif[315] = "NEVER_PUBLISH"
+        stream = io.BytesIO()
+        Image.new("RGB", (4320, 2160), "#f3dce8").save(stream, "JPEG", exif=exif)
+        full, thumb, size = watermark.process(stream.getvalue(), "SK724950")
+        self.assertEqual(size, (1920, 3840))
+        for data in [full, thumb]:
+            self.assertNotIn(b"NEVER_PUBLISH", data)
+            self.assertEqual(watermark.detect(data), "SK724950")
+            with Image.open(io.BytesIO(data)) as im:
+                self.assertFalse(im.getexif())
+                self.assertEqual(im.height, im.width * 2)
+
+    def test_small(self):
+        stream = io.BytesIO()
+        Image.new("RGB", (448, 512), "#c4d5f6").save(stream, "PNG")
+        full, thumb, size = watermark.process(stream.getvalue(), "SK203709")
+        self.assertEqual(size, (448, 512))
+        self.assertEqual(full, thumb)
+        self.assertEqual(watermark.detect(thumb), "SK203709")
+
+    def test_publish_to_temporary_remote(self):
+        root = self.catalog.root
+        remote = (root.parent / "remote.git").as_posix()
+
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=root, encoding="utf-8").strip()
+
+        git("init", "-q", "-b", "main")
+        git("init", "-q", "--bare", "-b", "main", remote)
+        git("remote", "add", "origin", remote)
+        git("add", "gallery/gallery.json")
+        git(*publish.IDENTITY, "commit", "-q", "-m", "Init")
+        git("push", "-q", "origin", "main")
+        stream = io.BytesIO()
+        Image.new("RGB", (730, 610), "#ead8e9").save(stream, "PNG")
+        saved = self.catalog.save(META, stream.getvalue())
+        (root / "gallery/original.png").write_bytes(stream.getvalue())
+        (root / "notes.txt").write_text("local only")
+        with patch.object(publish, "REPO", remote):
+            self.assertIn("已推送", publish.publish(self.catalog)["message"])
+            paths = git("--git-dir=" + remote, "ls-tree", "-r", "--name-only", "main").splitlines()
+            self.assertEqual(sorted(paths), sorted(["gallery/gallery.json"] + [
+                path.relative_to(root).as_posix() for path in self.catalog.files(saved["item"]["id"])]))
+            self.assertIn("没有", publish.publish(self.catalog)["message"])
+            self.catalog.save({**saved["item"], "artist": "New artist"}, None)
+            self.assertIn("已推送", publish.publish(self.catalog)["message"])
+            self.catalog.files(saved["item"]["id"])[0].write_bytes(stream.getvalue())
+            with self.assertRaisesRegex(ValueError, "未通过"):
+                publish.publish(self.catalog)
+
+
+if __name__ == "__main__":
+    unittest.main()

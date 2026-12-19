@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio" content="{{TOKEN}}">
+  <title>空影 · 画廊工作台</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <img src="/assets/logo-DNPiejGi.webp" alt="Sora Kage">
+      <span class="badge">仅在本机运行</span>
+      <a href="/gallery/" target="_blank" rel="noopener">预览画廊 ↗</a>
+      <button id="publish" class="primary">发布到 GitHub</button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>画廊工作台</h1>
+        <p>先在本机准备作品，预览满意后再发布。</p>
+      </div>
+      <nav>
+        <button id="manage" aria-pressed="true">作品管理</button>
+        <button id="check" aria-pressed="false">水印检测</button>
+      </nav>
+    </div>
+    <div id="status" role="status" hidden></div>
+    <section id="inspector" hidden>
+      <h2>读取 Adobe TrustMark Q 隐水印</h2>
+      <p>选择一张图片，检查编号与本机记录是否匹配。检测不会保存图片。</p>
+      <label class="drop">
+        <input type="file" id="verify" accept="image/png,image/jpeg,image/webp">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11 2 2 4-4"/></svg>
+        <b>拖入或选择待检测图片</b>
+        <small>PNG、JPEG、WebP · 单张不超过 128 MB</small>
+      </label>
+      <output id="result"></output>
+    </section>
+    <div id="workspace">
+      <section>
+        <div class="bar"><h2 id="mode">导入作品</h2><button id="cancel" hidden>取消编辑</button></div>
+        <form id="editor">
+          <div class="image-area">
+            <label id="drop" class="drop">
+              <input type="file" id="pick" multiple accept="image/png,image/jpeg,image/webp">
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-5 4 4 4-6 6 7"/></svg>
+              <b>拖入原稿或点击选择</b>
+              <small>PNG、JPEG、WebP · 支持多选</small>
+            </label>
+            <div id="preview" hidden>
+              <img alt="选中作品预览" id="photo">
+              <div class="bar"><span id="queue"></span><button type="button" id="skip">移出队列</button></div>
+            </div>
+            <aside>
+              <h3>Adobe TrustMark Q</h3>
+              <p>大图最长边 3840 px，缩略图 640 px。按原比例缩小，不放大。</p>
+              <p>两份 WebP 都通过水印回读后才会保存。原稿和编号表留在本机。</p>
+            </aside>
+          </div>
+          <div class="fields">
+            <label>作品标题 <span>必填</span>
+              <input name="title" required maxlength="100" placeholder="填写公开展示的标题">
+            </label>
+            <details>
+              <summary>日文和英文标题（可选）</summary>
+              <label>日本語<input name="ja" maxlength="100" placeholder="留空时沿用作品标题"></label>
+              <label>English<input name="en" maxlength="100" placeholder="留空时沿用作品标题"></label>
+            </details>
+            <label>画师署名<input name="artist" maxlength="80" placeholder="按画师希望的方式署名"></label>
+            <label>画师主页<input name="url" type="url" maxlength="500" placeholder="https://"></label>
+            <div class="pair">
+              <label>分类
+                <select name="category">
+                  <option value="illustration">插画</option>
+                  <option value="portrait">头像</option>
+                  <option value="chibi">Q 版</option>
+                  <option value="design">设定图</option>
+                  <option value="other">其他</option>
+                </select>
+              </label>
+              <label>作品日期<input name="date" type="date"></label>
+            </div>
+            <label>标签<input name="tags" maxlength="160" placeholder="用逗号分隔"></label>
+            <button type="submit" id="save" class="primary" disabled>处理并保存到本地仓库</button>
+          </div>
+        </form>
+      </section>
+      <section class="shelf">
+        <div class="bar"><h2>本地画廊</h2><span id="total"></span></div>
+        <p id="blank">保存后，点选作品可以修改展示信息。</p>
+        <div id="list"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="confirm">
+    <h2>发布到公开主页？</h2>
+    <p id="summary"></p>
+    <p>请确认这些约稿允许公开，署名正确。推送后，即使从画廊移除，Git 历史中也可能保留图片。</p>
+    <form method="dialog" class="bar">
+      <button value="cancel" autofocus>返回检查</button>
+      <button value="publish" class="primary">确认发布</button>
+    </form>
+  </dialog>
+</body>
+</html>
