@@ -1,4 +1,5 @@
-"use strict";
+import { artworkTags } from "/assets/tags.js";
+
 const $ = selector => document.querySelector(selector);
 const form = $("#editor"), preview = $("#preview"), photo = $("#photo");
 const studio = $('meta[name="studio"]');
@@ -10,6 +11,15 @@ if (studio.dataset.api !== "2") {
   form.elements.nsfw.disabled = true;
   $("#nsfw-help").textContent = "当前启动窗口仍在运行旧版本。请先保存编辑并重启工作台，再设置 NSFW。";
 }
+
+const { nsfw, tags } = form.elements;
+function syncNsfwTag() {
+  // Leave the full 160 characters available for custom tags.
+  tags.maxLength = nsfw.checked ? 166 : 160;
+  tags.value = artworkTags(tags.value, nsfw.checked).join(", ");
+}
+nsfw.addEventListener("change", syncNsfwTag);
+tags.addEventListener("change", syncNsfwTag);
 
 async function request(action, data, fields) {
   const headers = { "X-Studio": token };
@@ -70,6 +80,7 @@ function showSelection(item = null) {
     photo.src = objectURL;
     $("#queue").textContent = "剩余 " + queue.length + " 张 · " + file.name;
   }
+  syncNsfwTag();
   if (item || file) form.elements.title.focus();
 }
 
@@ -151,8 +162,9 @@ $("#skip").onclick = () => { queue.shift(); showSelection(); status(); };
 $("#cancel").onclick = () => { showSelection(); status(); };
 form.onsubmit = event => {
   event.preventDefault();
+  syncNsfwTag();
   const fields = Object.fromEntries(new FormData(form));
-  fields.nsfw = form.elements.nsfw.checked;
+  fields.nsfw = nsfw.checked;
   if (!editing && !queue.length) return;
   run(editing ? "正在保存展示信息…" : "正在本机缩放、加水印并回读两个版本，首次加载模型可能需要一些时间…", async () => {
     const result = editing

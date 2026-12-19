@@ -68,14 +68,29 @@ class GalleryTest(unittest.TestCase):
         with patch("catalog.process") as process:
             self.catalog.save({**original, "nsfw": True}, None)
             self.assertIs(self.catalog.items()[0]["nsfw"], True)
+            self.assertEqual(self.catalog.items()[0]["tags"], "春, 夏, NSFW")
             self.catalog.save({**original, "description": "Edited"}, None)
             self.assertIs(self.catalog.items()[0]["nsfw"], True)
-            self.catalog.save({**original, "nsfw": False}, None)
+            self.assertEqual(self.catalog.items()[0]["tags"], "春, 夏, NSFW")
+            self.catalog.save({"id": original["id"], "nsfw": False}, None)
             self.assertIs(self.catalog.items()[0]["nsfw"], False)
+            self.assertEqual(self.catalog.items()[0]["tags"], "春, 夏")
             process.assert_not_called()
         for flag in (0, 1, "false", "on", None):
             with self.assertRaisesRegex(ValueError, "NSFW"):
                 clean({**META, "nsfw": flag})
+
+    def test_nsfw_tags(self):
+        for tags, expected in [("", "NSFW"), ("NSFW，春、nsfw,#NSFW,夏", "春, 夏, NSFW"),
+                               ("NSFW艺术, ＃Nsfw", "NSFW艺术, NSFW"), ("春" * 160, "春" * 160 + ", NSFW")]:
+            marked = clean({**META, "tags": tags, "nsfw": True})
+            self.assertEqual(marked["tags"], expected)
+            self.assertEqual(clean(marked), marked)
+        legacy = dict(id="0123456789abcdef", width=800, height=600, **clean(META), nsfw=True)
+        self.catalog.manifest.write_text(json.dumps([legacy]), "utf-8")
+        self.assertEqual(self.catalog.items(), [legacy])
+        self.catalog.save({"id": legacy["id"], "title": "Updated"}, None)
+        self.assertEqual(self.catalog.items()[0]["tags"], "春, 夏, NSFW")
 
     def test_fail_closed(self):
         with self.assertRaises(ValueError):
@@ -95,6 +110,7 @@ class GalleryTest(unittest.TestCase):
         original = (ROOT / "assets/main-Dxf-bem1.webp").read_bytes()
         saved = self.catalog.save({**META, "nsfw": True}, original)
         self.assertIs(self.catalog.items()[0]["nsfw"], True)
+        self.assertEqual(saved["item"]["tags"], "春, 夏, NSFW")
         code, row = saved["code"], saved["item"]
         paths = self.catalog.files(row["id"])
         self.assertRegex(code, r"^SK[0-9]{6}$")

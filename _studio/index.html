@@ -6,7 +6,7 @@
   <meta name="studio" content="{{TOKEN}}" data-api="{{API}}">
   <title>空影 · 画廊工作台</title>
   <link rel="stylesheet" href="studio.css">
-  <script src="studio.js" defer></script>
+  <script type="module" src="studio.js"></script>
 </head>
 <body>
   <header>
@@ -97,7 +97,9 @@
               </label>
               <label>作品日期<input name="date" type="date"></label>
             </div>
-            <label>标签<input name="tags" maxlength="160" placeholder="用逗号分隔"></label>
+            <label>标签 <small>NSFW 标签随开关自动增减</small>
+              <input name="tags" maxlength="160" placeholder="用逗号分隔">
+            </label>
             <button type="submit" id="save" class="primary" disabled>处理并保存到本地仓库</button>
           </div>
         </form>

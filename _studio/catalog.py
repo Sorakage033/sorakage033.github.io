@@ -19,13 +19,16 @@ FIELDS = {"title": 100, "ja": 100, "en": 100, "artist": 80, "url": 500,
 DESCRIPTIONS = ("description", "descriptionJa", "descriptionEn")
 
 
-def clean(values):
+def clean(values, *, stored=False):
     result = {}
     if "nsfw" in values:
         if not isinstance(values["nsfw"], bool):
             raise ValueError("NSFW 开关必须为开启或关闭。")
         result["nsfw"] = values["nsfw"]
+    tag_limit = FIELDS["tags"] + (len(", NSFW") if result.get("nsfw") else 0)
     for key, limit in FIELDS.items():
+        if key == "tags":
+            limit += len(", NSFW")  # An edit may be removing the automatic tag.
         value = values.get(key, "")
         if not isinstance(value, str) or len(value) > limit or re.search(r"[\x00-\x1f\x7f]", value):
             raise ValueError(f"请检查 {key} 字段的格式和长度。")
@@ -53,9 +56,14 @@ def clean(values):
             raise ValueError("请选择有效的作品日期。") from None
     if result["category"] not in CATEGORIES:
         raise ValueError("请选择作品分类。")
-    result["tags"] = ", ".join(dict.fromkeys(
-        t.strip() for t in re.split("[,，、]", result["tags"]) if t.strip()))
-    if len(result["tags"]) > FIELDS["tags"]:
+    tags = list(dict.fromkeys(t.strip() for t in re.split("[,，、]", result["tags"]) if t.strip()))
+    # Accept old manifests as written. Canonicalize the reserved tag on save only.
+    if not stored and "nsfw" in result:
+        tags = [tag for tag in tags if not re.fullmatch(r"[#＃]?nsfw", tag, re.I)]
+        if result["nsfw"]:
+            tags.append("NSFW")
+    result["tags"] = ", ".join(tags)
+    if len(result["tags"]) > tag_limit:
         raise ValueError("标签过长，请精简。")
     return result
 
@@ -90,7 +98,7 @@ class Catalog:
             if not ID.fullmatch(key) or key in seen:
                 raise ValueError("作品 ID 不合法或重复。")
             seen.add(key)
-            if (row != dict(id=key, width=row["width"], height=row["height"], **clean(row))
+            if (row != dict(id=key, width=row["width"], height=row["height"], **clean(row, stored=True))
                     or not all(isinstance(row[k], int) and 0 < row[k] <= 3840 for k in ("width", "height"))):
                 raise ValueError("作品清单格式有误，请检查 gallery.json。")
         return items
@@ -106,10 +114,10 @@ class Catalog:
         return tuple(self.gallery / folder / (key + ".webp") for folder in ("images", "thumbs"))
 
     def save(self, values, data):
-        fields = clean(values)
         items = self.items()
         records = self.records()
         if data:
+            fields = clean(values)
             fingerprint = digest(data)
             for record in records.values():
                 if fingerprint in (record["original"], *record["files"]):
@@ -139,6 +147,7 @@ class Catalog:
             row = next((item for item in items if item["id"] == values.get("id")), None)
             if row is None:
                 raise ValueError("请先选择作品。")
+            fields = clean({**row, **values})
             # Missing fields from older clients are distinct from an explicit clear.
             for key in DESCRIPTIONS:
                 if key in values and key not in fields:

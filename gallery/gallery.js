@@ -1,4 +1,5 @@
 import { initLanguage } from "/assets/language.js?v=2";
+import { artworkTags } from "/assets/tags.js";
 
 const copy = {
   "zh-CN": {
@@ -183,7 +184,7 @@ function open(index, explicit = false) {
   $("#prev").hidden = $("#next").hidden = filtered.length < 2;
   $("#name").textContent = large.alt = title(item);
   $("#info").replaceChildren(metadata(item));
-  $("#tags").textContent = [text[item.category], ...item.tags.split(", ").filter(Boolean)].join("  ·  ");
+  $("#tags").textContent = [text[item.category], ...artworkTags(item.tags, item.nsfw)].join("  ·  ");
   const summary = description(item);
   $("#description").textContent = summary;
   $("#description").hidden = !summary;
