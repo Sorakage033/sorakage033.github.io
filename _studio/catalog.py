@@ -70,12 +70,15 @@ def clean(values, *, stored=False):
 
 def write_json(path, value):
     path.parent.mkdir(exist_ok=True, parents=True)
-    with NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=path.parent,
-                            suffix=".tmp", delete=False) as f:
-        json.dump(value, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-        temp = Path(f.name)
+    replace_bytes(path, (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+
+
+def replace_bytes(path, data):
+    stream = NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False)
+    temp = Path(stream.name)
     try:
+        with stream:
+            stream.write(data)
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
@@ -156,6 +159,42 @@ class Catalog:
             write_json(self.manifest, items)
             code = next((c for c, r in records.items() if r["id"] == row["id"]), None)
         return {"item": row, "code": code}
+
+    def reexport(self, key, data):
+        row = next((item for item in self.items() if item["id"] == key), None)
+        records = self.records()
+        code = next((c for c, r in records.items() if r["id"] == key), None)
+        if not row or not code:
+            raise ValueError("找不到这幅作品或本机编号记录。")
+        record = records[code]
+        if digest(data) != record["original"]:
+            raise ValueError("文件与首次导入的原稿不一致。请使用原稿，不要使用画廊导出的图片。")
+        full, thumb, size = process(data, code)
+        if size != (row["width"], row["height"]):
+            raise ValueError("原稿导出尺寸与现有记录不一致。")
+        paths = self.files(key)
+        if any(not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(self.gallery.resolve())
+               for p in paths):
+            raise ValueError("请检查画廊中的图像文件。")
+        previous = [p.read_bytes() for p in paths]
+        if [digest(image) for image in previous] != record["files"]:
+            raise ValueError("本地图片已被修改，已停止替换。")
+        # Leave the manifest untouched. Both files must still agree with the
+        # private register if any of the three replacements fails.
+        record["files"] = [digest(full), digest(thumb)]
+        changed = []
+        try:
+            for path, old, new in zip(paths, previous, (full, thumb)):
+                if old != new:
+                    replace_bytes(path, new)
+                    changed.append((path, old))
+            if changed:
+                write_json(self.register, records)
+        except Exception:
+            for path, old in changed:
+                replace_bytes(path, old)
+            raise
+        return {"item": row, "code": code, "changed": bool(changed)}
 
     def inspect(self, data):
         code = detect(data)

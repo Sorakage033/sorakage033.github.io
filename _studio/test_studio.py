@@ -103,8 +103,49 @@ class GalleryTest(unittest.TestCase):
                 Image.new("RGB", (320, 320)).save(stream, "PNG")
                 with self.assertRaisesRegex(ValueError, "未能回读"):
                     self.catalog.save(META, stream.getvalue())
+                self.assertEqual([call.kwargs["WM_STRENGTH"] for call in engine().encode.call_args_list],
+                                 [0.45, 0.60, 0.75])
+                self.assertEqual(engine().decode.call_count, 4)
         self.assertEqual(list(self.catalog.gallery.iterdir()), [self.catalog.manifest])
         self.assertEqual(self.catalog.records(), {})
+
+    def test_reexport(self):
+        with patch("catalog.process", return_value=(b"old", b"old thumb", (960, 640))):
+            saved = self.catalog.save({**META, "nsfw": True, "descriptionJa": "春の空"}, b"raw")
+        row, code = saved["item"], saved["code"]
+        key = row["id"]
+        paths = self.catalog.files(key)
+        manifest = self.catalog.manifest.read_bytes()
+        register = self.catalog.register.read_bytes()
+        with patch("catalog.process", return_value=(b"new", b"new thumb", (960, 640))) as process:
+            for wrong in (b"another original", b"old", b"old thumb"):
+                with self.assertRaisesRegex(ValueError, "原稿不一致"):
+                    self.catalog.reexport(key, wrong)
+            process.assert_not_called()
+            with patch("catalog.write_json", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    self.catalog.reexport(key, b"raw")
+            self.assertEqual(self.catalog.register.read_bytes(), register)
+            self.assertEqual([p.read_bytes() for p in paths], [b"old", b"old thumb"])
+            result = self.catalog.reexport(key, b"raw")
+            process.assert_called_with(b"raw", code)
+            self.assertEqual(result, {**saved, "changed": True})
+            self.assertFalse(self.catalog.reexport(key, b"raw")["changed"])
+            self.assertEqual(self.catalog.manifest.read_bytes(), manifest)
+            self.assertEqual([p.read_bytes() for p in paths], [b"new", b"new thumb"])
+            self.assertEqual(self.catalog.records()[code]["files"],
+                             [watermark.digest(p.read_bytes()) for p in paths])
+            paths[1].write_bytes(b"other")
+            with self.assertRaisesRegex(ValueError, "本地图片已被修改"):
+                self.catalog.reexport(key, b"raw")
+            self.assertEqual(paths[1].read_bytes(), b"other")
+
+    def test_legacy_q(self):
+        sample = Image.new("RGB", (896, 768), "#e0e6ff")
+        marked = watermark.engine("Q").encode(sample, "SK481293", WM_STRENGTH=1.0)
+        stream = io.BytesIO()
+        marked.save(stream, "WEBP", quality=95, method=5)
+        self.assertEqual(watermark.detect(stream.getvalue()), "SK481293")
 
     def test_real_transparent(self):
         original = (ROOT / "assets/main-Dxf-bem1.webp").read_bytes()

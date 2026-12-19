@@ -48,6 +48,9 @@ section, dialog { padding: 24px; background: #fff; border: 1px solid var(--line)
 #skip { white-space: nowrap; padding: 6px 10px; font-size: 12px; }
 aside { margin-top: 18px; background: #f3f7fd; padding: 18px; border-radius: 14px; }
 aside p { font-size: 13px; color: #52657c; }
+#reexport { margin-top: 12px; font-size: 13px; }
+#reexport summary { font-weight: 600; color: var(--blue); }
+#replace { margin-top: 10px; background: white; width: 100%; }
 .fields { display: grid; gap: 12px; }
 .fields label, summary { font-size: 14px; }
 .fields span { color: var(--red); font-size: 12px; }

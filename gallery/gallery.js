@@ -43,7 +43,7 @@ function description(item) {
   const translated = lang === "ja" ? item.descriptionJa : lang === "en" ? item.descriptionEn : "";
   return translated?.trim() || item.description?.trim() || "";
 }
-const imageURL = (item, folder) => folder + "/" + item.id + ".webp";
+const imageURL = (item, folder) => folder + "/" + item.id + ".webp?v=2";
 
 function element(tag, value, className) {
   const el = document.createElement(tag);

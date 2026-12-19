@@ -30,8 +30,8 @@
     </div>
     <div id="status" role="status" hidden></div>
     <section id="inspector" hidden>
-      <h2>读取 Adobe TrustMark Q 隐水印</h2>
-      <p>选择一张图片，检查编号与本机记录是否匹配。检测不会保存图片。</p>
+      <h2>读取 Adobe TrustMark 隐水印</h2>
+      <p>支持新版 P 和旧版 Q。检查编号与本机记录是否匹配，检测不会保存图片。</p>
       <label class="drop">
         <input type="file" id="verify" accept="image/png,image/jpeg,image/webp">
         <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11 2 2 4-4"/></svg>
@@ -61,9 +61,15 @@
               <small id="nsfw-help">开启后，画廊缩略图会模糊显示，点击后可查看清晰大图。发布的图片文件仍然公开。</small>
             </label>
             <aside>
-              <h3>Adobe TrustMark Q</h3>
+              <h3>Adobe TrustMark P · 画质优先</h3>
               <p>大图最长边 3840 px，缩略图 640 px。按原比例缩小，不放大。</p>
-              <p>两份 WebP 都通过水印回读后才会保存。原稿和编号表留在本机。</p>
+              <p>从较轻的水印开始尝试，两份 WebP 都能读回正确编号才会保存。原稿和编号表留在本机。</p>
+              <details id="reexport" hidden>
+                <summary>用原稿重新导出</summary>
+                <p>选择首次导入的原稿。仅替换本地大图和缩略图，保留编号和作品信息。表单修改需另行保存。</p>
+                <label>选择原稿<input type="file" id="original" accept="image/png,image/jpeg,image/webp"></label>
+                <button type="button" id="replace" disabled>重新导出并替换本地图片</button>
+              </details>
             </aside>
           </div>
           <div class="fields">

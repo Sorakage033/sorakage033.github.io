@@ -21,6 +21,7 @@ PUBLIC = re.compile(
     r"|(?:images|thumbs)/[a-f0-9]{16}\.webp))"
 )
 LOCK = threading.Lock()
+IMAGE_ROUTES = ("/api/import", "/api/reexport", "/api/inspect")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -50,7 +51,7 @@ class Handler(BaseHTTPRequestHandler):
         route = urlsplit(self.path).path
         if route == "/studio/":
             page = (STUDIO / "index.html").read_text("utf-8")
-            page = page.replace("{{TOKEN}}", self.server.token).replace("{{API}}", "2")
+            page = page.replace("{{TOKEN}}", self.server.token).replace("{{API}}", "3")
             return self.respond(page.encode(), "text/html; charset=utf-8")
         if route in ("/studio/studio.js", "/studio/studio.css"):
             base = STUDIO
@@ -72,14 +73,14 @@ class Handler(BaseHTTPRequestHandler):
         if (not self.valid_host() or self.headers.get("Origin") != "http://" + self.server.host
                 or self.headers.get("X-Studio") != self.server.token):
             return self.send_error(403)
-        if self.path not in ("/api/import", "/api/edit", "/api/inspect", "/api/publish"):
+        if self.path not in (*IMAGE_ROUTES, "/api/edit", "/api/publish"):
             return self.send_error(404)
         if not LOCK.acquire(blocking=False):
             return self.send_json({"error": "工具正在处理其他任务，请稍后重试。"}, 409)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             # Allow all three descriptions and the existing fields in UTF-8.
-            bound = MAX_UPLOAD if self.path in ("/api/import", "/api/inspect") else 32 * 1024
+            bound = MAX_UPLOAD if self.path in IMAGE_ROUTES else 32 * 1024
             if size < 0 or size > bound:
                 raise ValueError("每张图最多 128 MB。" if bound == MAX_UPLOAD else "展示信息过长。")
             self.connection.settimeout(60)
@@ -89,6 +90,8 @@ class Handler(BaseHTTPRequestHandler):
             catalog = self.server.catalog
             if self.path == "/api/import":
                 result = catalog.save(json.loads(unquote(self.headers["X-Fields"])), data)
+            elif self.path == "/api/reexport":
+                result = catalog.reexport(json.loads(unquote(self.headers["X-Fields"]))["id"], data)
             elif self.path == "/api/edit":
                 result = catalog.save(json.loads(data), None)
             elif self.path == "/api/inspect":

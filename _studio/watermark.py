@@ -1,6 +1,7 @@
 """Prepare and verify the only two files that may leave the computer."""
 import hashlib
 import io
+import re
 from functools import lru_cache
 from importlib.util import find_spec
 from pathlib import Path
@@ -12,9 +13,12 @@ from PIL import Image, ImageCms, ImageOps
 MAX_UPLOAD = 128 * 1024**2
 MAX_PIXELS = 100_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
-# TrustMark 0.9.2 Q. Check against both the release checksums and pinned hashes
+# TrustMark 0.9.2. Check against both the release checksums and pinned hashes
 # before allowing the model loader to open the weights, including cached copies.
 HASHES = {
+    "trustmark_P.yaml": "43f37103f92efa8bd6b1c5902bb537cc12a981dc699fca19d9bb7de8c62d03d9",
+    "encoder_P.ckpt": "659d427f72d16eea4e8fbda175ae72e3a78830dc6cf44b63642a5a4b28a2b4e2",
+    "decoder_P.ckpt": "f5f1d570c889c5908c6e4a28c07dc90cf33990ebaf24037254ebe0b8849b1bdc",
     "trustmark_Q.yaml": "43f37103f92efa8bd6b1c5902bb537cc12a981dc699fca19d9bb7de8c62d03d9",
     "encoder_Q.ckpt": "dc382c3f6b4fd568b27d6fbb763d6ffc2d2587126d84afe9d5ee95b4c5d99826",
     "decoder_Q.ckpt": "e3d9cea5406a26590735719f8f15cb10802b11852ae69047eaf4cf17214df781",
@@ -30,10 +34,14 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def prepare_models():
+def prepare_models(model):
+    if model not in ("P", "Q"):
+        raise ValueError("未知的水印模型。")
     folder = Path(find_spec("trustmark").origin).parent / "models"
     folder.mkdir(exist_ok=True)
     for name, expected in HASHES.items():
+        if f"_{model}." not in name:
+            continue
         target = folder / name
         if target.is_file() and digest(target.read_bytes()) == expected:
             continue
@@ -54,14 +62,14 @@ def prepare_models():
             raise ValueError(f"无法下载或验证 {name}，请检查网络后重试。")
 
 
-@lru_cache(maxsize=1)
-def engine():
-    prepare_models()
+@lru_cache(maxsize=2)
+def engine(model):
+    prepare_models(model)
     import torch
     from trustmark import TrustMark
 
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    return TrustMark(model_type="Q", device="cpu", verbose=False, loadRemover=False)
+    return TrustMark(model_type=model, device="cpu", verbose=False, loadRemover=False)
 
 
 def open_image(data, *, importing=False):
@@ -99,35 +107,56 @@ def open_image(data, *, importing=False):
         raise ValueError("图片无法读取，请使用完整的静态 PNG、JPEG 或 WebP。") from error
 
 
-def detect(data):
-    code, present, _ = engine().decode(open_image(data))
+def read_code(rgb, model):
+    code, present, _ = engine(model).decode(rgb)
     return code if present else None
+
+
+def detect(data):
+    rgb = open_image(data)
+    unavailable = None
+    for model in ("P", "Q"):
+        try:
+            code = read_code(rgb, model)
+        except ValueError as error:
+            unavailable = error
+            continue
+        # A different decoder can occasionally report an unrelated bit string.
+        if code and re.fullmatch(r"SK[0-9]{6}", code):
+            return code
+    if unavailable:
+        raise unavailable
+    return None
 
 
 def export(image, code, limit, quality):
     scaled = image.copy()
     scaled.thumbnail((limit, limit), Image.Resampling.LANCZOS)
     rgb = scaled.convert("RGB")
-    for strength, q in [(1.0, quality), (1.0, 98), (1.25, 98)]:
-        marked = engine().encode(rgb, code, WM_STRENGTH=strength)
+    # Always start from the clean pixels. Try preserving more signal in WebP
+    # before increasing the strength, especially on flat backgrounds.
+    for strength in (0.45, 0.60, 0.75):
+        marked = engine("P").encode(rgb, code, WM_STRENGTH=strength)
         if scaled.mode == "RGBA":
             marked.putalpha(scaled.getchannel("A"))
-        stream = io.BytesIO()
-        # exact keeps the watermark signal in transparent regions intact.
-        marked.save(stream, "WEBP", quality=q, method=5, exact=True)
-        data = stream.getvalue()
-        if detect(data) == code:
-            return data, scaled.size
+        for q in ((quality, 98) if strength == 0.45 else (98,)):
+            stream = io.BytesIO()
+            # exact keeps the watermark signal in transparent regions intact.
+            marked.save(stream, "WEBP", quality=q, method=5, exact=True)
+            data = stream.getvalue()
+            if read_code(open_image(data), "P") == code:
+                return data, scaled.size
     raise ValueError(f"{limit}px 版本未能回读正确编号。没有写入画廊，请尝试更清晰或带底色的原稿。")
 
 
 def process(data, code):
     source = open_image(data, importing=True)
-    full, size = export(source, code, 3840, 95)
-    thumb = full if max(size) <= 640 else export(source, code, 640, 85)[0]
+    full, size = export(source, code, 3840, 97)
+    thumb = full if max(size) <= 640 else export(source, code, 640, 92)[0]
     return full, thumb, size
 
 
 if __name__ == "__main__":
-    engine()
-    print("TrustMark Q 已就绪。")
+    engine("P")
+    engine("Q")
+    print("TrustMark P 和 Q 已就绪。")

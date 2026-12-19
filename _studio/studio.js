@@ -6,11 +6,10 @@ const studio = $('meta[name="studio"]');
 const token = studio.content;
 let queue = [], editing = null, objectURL, items = [], busy = false;
 
-// A running Python process may serve the new form before it can save the flag.
-if (studio.dataset.api !== "2") {
-  form.elements.nsfw.disabled = true;
-  $("#nsfw-help").textContent = "当前启动窗口仍在运行旧版本。请先保存编辑并重启工作台，再设置 NSFW。";
-}
+// A running Python process may still be writing stronger Q marks.
+const needsRestart = studio.dataset.api !== "3";
+const restartMessage = "当前启动窗口仍在运行旧版本。请关闭启动窗口，再双击「启动画廊.cmd」使用新版水印。";
+if (needsRestart) status(restartMessage, true);
 
 const { nsfw, tags } = form.elements;
 function syncNsfwTag() {
@@ -41,6 +40,7 @@ function status(message = "", error = false) {
 }
 
 async function run(message, job) {
+  if (needsRestart) return status(restartMessage, true);
   if (busy) return;
   busy = true;
   $("#workspace").inert = $("#inspector").inert = $("header").inert = $("nav").inert = true;
@@ -66,6 +66,9 @@ function showSelection(item = null) {
   preview.hidden = $("#save").disabled = !(file || item);
   $("#skip").hidden = !!item;
   $("#cancel").hidden = !item;
+  $("#reexport").hidden = !item;
+  $("#reexport").open = false;
+  $("#replace").disabled = true;
   $("#save").textContent = item ? "保存修改到本地仓库" : "处理并保存到本地仓库";
   if (item) {
     for (const field of form.elements) {
@@ -132,7 +135,7 @@ function inspect(files) {
     const { code, item, exact } = await request("inspect", files[0]);
     status();
     if (!code) {
-      result.textContent = "未读到有效的 TrustMark Q 编号。裁剪、截图或重新压缩可能影响识别。";
+      result.textContent = "未读到有效的 TrustMark 编号。裁剪、截图或重新压缩可能影响识别。";
     } else if (!item) {
       result.textContent = "读到编号 " + code + "，本机没有对应作品。";
     } else {
@@ -160,6 +163,25 @@ for (const [input, process] of [[$("#pick"), addFiles], [$("#verify"), inspect]]
 window.ondragover = window.ondrop = event => event.preventDefault();
 $("#skip").onclick = () => { queue.shift(); showSelection(); status(); };
 $("#cancel").onclick = () => { showSelection(); status(); };
+const original = $("#original");
+original.onchange = () => { $("#replace").disabled = !original.files.length; };
+$("#replace").onclick = () => {
+  const file = original.files[0];
+  if (!editing || !file) return;
+  if (!file.size || file.size > 128 * 1024 ** 2) return status("请选择不超过 128 MB 的原稿。", true);
+  run("正在核对原稿、重新导出并回读编号…", async () => {
+    const { item, code, changed } = await request("reexport", file, { id: editing.id });
+    original.value = "";
+    $("#replace").disabled = true;
+    if (changed) {
+      photo.src = "/gallery/thumbs/" + item.id + ".webp?" + Date.now();
+      await refresh();
+    }
+    status("《" + item.title + "》" + code + (changed
+      ? " · 已替换本地图片，尚未发布。展示信息如有修改，请另行保存。"
+      : " · 本地图片已是相同版本。"));
+  });
+};
 form.onsubmit = event => {
   event.preventDefault();
   syncNsfwTag();
