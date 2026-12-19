@@ -81,12 +81,10 @@ function card(item, index) {
   image.loading = index < 4 ? "eager" : "lazy";
   image.alt = title(item);
   image.src = imageURL(item, "thumbs");
-  button.append(image, element("strong", title(item)));
+  button.append(image);
   button.setAttribute("aria-label", title(item));
   button.onclick = () => open(index);
-  content.append(button, metadata(item));
-  const summary = description(item);
-  if (summary) content.append(element("p", summary, "excerpt"));
+  content.append(button);
   slot.append(content);
   measure.observe(content, { box: "border-box" });
   return slot;
