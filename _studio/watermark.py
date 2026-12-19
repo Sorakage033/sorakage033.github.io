@@ -10,6 +10,8 @@ from urllib.request import urlopen
 
 from PIL import Image, ImageCms, ImageOps
 
+from attribution import COMMISSIONER, pack, packet_from, unpack, xmp_packet
+
 MAX_UPLOAD = 128 * 1024**2
 MAX_PIXELS = 100_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
@@ -69,7 +71,8 @@ def engine(model):
     from trustmark import TrustMark
 
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    return TrustMark(model_type=model, device="cpu", verbose=False, loadRemover=False)
+    encoding = TrustMark.Encoding.BCH_4 if model == "P" else TrustMark.Encoding.BCH_5
+    return TrustMark(model_type=model, encoding_type=encoding, device="cpu", verbose=False, loadRemover=False)
 
 
 def open_image(data, *, importing=False):
@@ -107,52 +110,70 @@ def open_image(data, *, importing=False):
         raise ValueError("图片无法读取，请使用完整的静态 PNG、JPEG 或 WebP。") from error
 
 
-def read_code(rgb, model):
-    code, present, _ = engine(model).decode(rgb)
-    return code if present else None
+def read_mark(rgb, model):
+    decoder = engine(model)
+    bits, present, schema = decoder.decode(rgb, MODE="binary")
+    if not present:
+        return None
+    if schema == 2 and model == "P":  # BCH_4, with account and ID
+        mark = unpack(bits)
+        if mark and mark[0] == COMMISSIONER:
+            return mark
+    if schema == 1:  # Previous P and Q exports used BCH_5 text.
+        code, valid, _ = decoder.decode(rgb)
+        if valid and re.fullmatch(r"SK[0-9]{6}", code):
+            return None, code
+    return None
 
 
-def detect(data):
+def detect_mark(data):
     rgb = open_image(data)
     unavailable = None
     for model in ("P", "Q"):
         try:
-            code = read_code(rgb, model)
+            mark = read_mark(rgb, model)
         except ValueError as error:
             unavailable = error
             continue
-        # A different decoder can occasionally report an unrelated bit string.
-        if code and re.fullmatch(r"SK[0-9]{6}", code):
-            return code
+        if mark:
+            return mark
     if unavailable:
         raise unavailable
-    return None
+    return None, None
 
 
-def export(image, code, limit, quality):
+def detect(data):
+    return detect_mark(data)[1]
+
+
+def export(image, code, limit, quality, artist=""):
+    bits = pack(COMMISSIONER, code)
+    packet = xmp_packet(code, artist)
     scaled = image.copy()
     scaled.thumbnail((limit, limit), Image.Resampling.LANCZOS)
     rgb = scaled.convert("RGB")
     # Always start from the clean pixels. Try preserving more signal in WebP
     # before increasing the strength, especially on flat backgrounds.
     for strength in (0.45, 0.60, 0.75):
-        marked = engine("P").encode(rgb, code, WM_STRENGTH=strength)
+        marked = engine("P").encode(rgb, bits, MODE="binary", WM_STRENGTH=strength)
         if scaled.mode == "RGBA":
             marked.putalpha(scaled.getchannel("A"))
         for q in ((quality, 98) if strength == 0.45 else (98,)):
             stream = io.BytesIO()
             # exact keeps the watermark signal in transparent regions intact.
-            marked.save(stream, "WEBP", quality=q, method=5, exact=True)
+            marked.save(stream, "WEBP", quality=q, method=5, exact=True, xmp=packet)
             data = stream.getvalue()
-            if read_code(open_image(data), "P") == code:
+            if packet_from(data) != packet:
+                raise ValueError("导出的 WebP 未能保留完整的 XMP 署名信息。")
+            if read_mark(open_image(data), "P") == (COMMISSIONER, code):
                 return data, scaled.size
-    raise ValueError(f"{limit}px 版本未能回读正确编号。没有写入画廊，请尝试更清晰或带底色的原稿。")
+    raise ValueError(f"{limit}px 版本未能回读正确账号和编号。没有写入画廊，请尝试更清晰或带底色的原稿。")
 
 
-def process(data, code):
+def process(data, code, artist=""):
     source = open_image(data, importing=True)
-    full, size = export(source, code, 3840, 97)
-    thumb = full if max(size) <= 640 else export(source, code, 640, 92)[0]
+    full, size = export(source, code, 3840, 97, artist)
+    thumb = full if max(size) <= 640 else export(source, code, 640, 92, artist)[0]
     return full, thumb, size
 
 

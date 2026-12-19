@@ -95,6 +95,7 @@ textarea { height: auto; min-height: 80px; resize: vertical; }
 #status.error { color: #942533; background: #ffe3e5; }
 #inspector { max-width: 720px; margin: auto; }
 #inspector .drop { margin: 22px 0; }
+#result { white-space: pre-line; }
 dialog { color: inherit; max-width: min(470px, 95vw); }
 dialog p { margin: 14px 0 22px; }
 dialog::backdrop { background: #231b295c; }

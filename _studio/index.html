@@ -31,7 +31,7 @@
     <div id="status" role="status" hidden></div>
     <section id="inspector" hidden>
       <h2>读取 Adobe TrustMark 隐水印</h2>
-      <p>支持新版 P 和旧版 Q。检查编号与本机记录是否匹配，检测不会保存图片。</p>
+      <p>分别读取像素里的 TrustMark 水印和文件中的 XMP 署名。兼容旧版 P、Q 编号。检测不会保存图片。</p>
       <label class="drop">
         <input type="file" id="verify" accept="image/png,image/jpeg,image/webp">
         <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11 2 2 4-4"/></svg>
@@ -63,7 +63,8 @@
             <aside>
               <h3>Adobe TrustMark P · 画质优先</h3>
               <p>大图最长边 3840 px，缩略图 640 px。按原比例缩小，不放大。</p>
-              <p>从较轻的水印开始尝试，两份 WebP 都能读回正确编号才会保存。原稿和编号表留在本机。</p>
+              <p>两份 WebP 都会写入委托人 @sorakage033 和作品编号，通过回读后才保存。</p>
+              <p>XMP 公开记录委托人、作品编号、画廊网址和已填写的画师署名。原稿及本机编号表不会上传。</p>
               <details id="reexport" hidden>
                 <summary>用原稿重新导出</summary>
                 <p>选择首次导入的原稿。仅替换本地大图和缩略图，保留编号和作品信息。表单修改需另行保存。</p>

@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         route = urlsplit(self.path).path
         if route == "/studio/":
             page = (STUDIO / "index.html").read_text("utf-8")
-            page = page.replace("{{TOKEN}}", self.server.token).replace("{{API}}", "3")
+            page = page.replace("{{TOKEN}}", self.server.token).replace("{{API}}", "4")
             return self.respond(page.encode(), "text/html; charset=utf-8")
         if route in ("/studio/studio.js", "/studio/studio.css"):
             base = STUDIO

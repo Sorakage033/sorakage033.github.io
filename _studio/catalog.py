@@ -8,7 +8,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
-from watermark import detect, digest, process
+from attribution import read_xmp, update_artist
+from watermark import detect_mark, digest, process
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "SorakageGallery"
@@ -130,7 +131,7 @@ class Catalog:
             code = f"SK{secrets.randbelow(1_000_000):06d}"
             while code in records:
                 code = f"SK{secrets.randbelow(1_000_000):06d}"
-            full, thumb, (width, height) = process(data, code)
+            full, thumb, (width, height) = process(data, code, fields["artist"])
             row = dict(id=key, width=width, height=height, **fields)
             records[code] = dict(id=key, original=fingerprint, files=[digest(full), digest(thumb)])
             created = []
@@ -155,9 +156,19 @@ class Catalog:
             for key in DESCRIPTIONS:
                 if key in values and key not in fields:
                     row.pop(key, None)
+            previous_artist = row["artist"]
             row.update(fields)
-            write_json(self.manifest, items)
             code = next((c for c, r in records.items() if r["id"] == row["id"]), None)
+            if previous_artist != row["artist"]:
+                if not code:
+                    raise ValueError("缺少本机编号表，无法同步图片中的画师署名。请先恢复编号表。")
+
+                def refresh_credits(previous):
+                    return [update_artist(image, code, previous_artist, row["artist"]) for image in previous]
+
+                self._replace_pair(records, code, refresh_credits, items)
+            else:
+                write_json(self.manifest, items)
         return {"item": row, "code": code}
 
     def reexport(self, key, data):
@@ -169,19 +180,25 @@ class Catalog:
         record = records[code]
         if digest(data) != record["original"]:
             raise ValueError("文件与首次导入的原稿不一致。请使用原稿，不要使用画廊导出的图片。")
-        full, thumb, size = process(data, code)
+        full, thumb, size = process(data, code, row["artist"])
         if size != (row["width"], row["height"]):
             raise ValueError("原稿导出尺寸与现有记录不一致。")
-        paths = self.files(key)
+        changed = self._replace_pair(records, code, lambda previous: (full, thumb))
+        return {"item": row, "code": code, "changed": changed}
+
+    def _replace_pair(self, records, code, transform, items=None):
+        record = records[code]
+        paths = self.files(record["id"])
         if any(not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(self.gallery.resolve())
                for p in paths):
             raise ValueError("请检查画廊中的图像文件。")
         previous = [p.read_bytes() for p in paths]
         if [digest(image) for image in previous] != record["files"]:
             raise ValueError("本地图片已被修改，已停止替换。")
-        # Leave the manifest untouched. Both files must still agree with the
-        # private register if any of the three replacements fails.
+        full, thumb = transform(previous)
         record["files"] = [digest(full), digest(thumb)]
+        old_register = self.register.read_bytes()
+        register_written = False
         changed = []
         try:
             for path, old, new in zip(paths, previous, (full, thumb)):
@@ -190,16 +207,22 @@ class Catalog:
                     changed.append((path, old))
             if changed:
                 write_json(self.register, records)
+                register_written = True
+            if items is not None:
+                write_json(self.manifest, items)
         except Exception:
+            if register_written:
+                replace_bytes(self.register, old_register)
             for path, old in changed:
                 replace_bytes(path, old)
             raise
-        return {"item": row, "code": code, "changed": bool(changed)}
+        return bool(changed)
 
     def inspect(self, data):
-        code = detect(data)
+        commissioner, code = detect_mark(data)
+        result = {"code": code, "commissioner": commissioner, "xmp": read_xmp(data)}
         record = self.records().get(code)
-        if not record:
-            return {"code": code}
-        item = next((r for r in self.items() if r["id"] == record["id"]), None)
-        return {"code": code, "item": item, "exact": digest(data) in record["files"]}
+        if record:
+            result["item"] = next((r for r in self.items() if r["id"] == record["id"]), None)
+            result["exact"] = digest(data) in record["files"]
+        return result

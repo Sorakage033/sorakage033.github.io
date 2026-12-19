@@ -8,7 +8,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image
-from catalog import Catalog, ROOT, clean
+import attribution
+from catalog import Catalog, ROOT, clean, write_json
 import publish
 import watermark
 
@@ -92,12 +93,27 @@ class GalleryTest(unittest.TestCase):
         self.catalog.save({"id": legacy["id"], "title": "Updated"}, None)
         self.assertEqual(self.catalog.items()[0]["tags"], "春, 夏, NSFW")
 
+    def test_binary_payload(self):
+        for account, code in [("@aaaaaaaa000", "SK000000"), ("@zzzzzzzz999", "SK999999"),
+                              ("@sorakage033", "SK000012")]:
+            bits = attribution.pack(account, code)
+            self.assertEqual(len(bits), 68)
+            self.assertEqual(attribution.unpack(bits), (account, code))
+        for account, code in [("@too_long123", "SK123456"), ("@sorakage033", "SK1234567")]:
+            with self.assertRaises(ValueError):
+                attribution.pack(account, code)
+        self.assertIsNone(attribution.unpack("0" * 67))
+        self.assertIsNone(attribution.unpack("1" * 68))
+        with patch("watermark.engine") as engine:
+            engine().decode.return_value = attribution.pack("@aaaaaaaa000", "SK000001"), True, 2
+            self.assertIsNone(watermark.read_mark(None, "P"))
+
     def test_fail_closed(self):
         with self.assertRaises(ValueError):
             self.catalog.save(META, b"not an image")
         with patch("watermark.engine") as engine:
             engine().encode.side_effect = lambda im, code, **kw: im
-            engine().decode.return_value = ("SK999999", True, 1)
+            engine().decode.return_value = (attribution.pack("@sorakage033", "SK999999"), True, 2)
             with patch("catalog.secrets.randbelow", return_value=1):
                 stream = io.BytesIO()
                 Image.new("RGB", (320, 320)).save(stream, "PNG")
@@ -128,7 +144,7 @@ class GalleryTest(unittest.TestCase):
             self.assertEqual(self.catalog.register.read_bytes(), register)
             self.assertEqual([p.read_bytes() for p in paths], [b"old", b"old thumb"])
             result = self.catalog.reexport(key, b"raw")
-            process.assert_called_with(b"raw", code)
+            process.assert_called_with(b"raw", code, row["artist"])
             self.assertEqual(result, {**saved, "changed": True})
             self.assertFalse(self.catalog.reexport(key, b"raw")["changed"])
             self.assertEqual(self.catalog.manifest.read_bytes(), manifest)
@@ -145,11 +161,52 @@ class GalleryTest(unittest.TestCase):
         marked = watermark.engine("Q").encode(sample, "SK481293", WM_STRENGTH=1.0)
         stream = io.BytesIO()
         marked.save(stream, "WEBP", quality=95, method=5)
-        self.assertEqual(watermark.detect(stream.getvalue()), "SK481293")
+        self.assertEqual(watermark.detect_mark(stream.getvalue()), (None, "SK481293"))
+
+    def test_xmp_without_watermark(self):
+        stream = io.BytesIO()
+        packet = attribution.xmp_packet("SK001234", "画师 & <name>")
+        Image.new("RGB", (680, 480), "#d2a4ae").save(stream, "WEBP", xmp=packet)
+        result = self.catalog.inspect(stream.getvalue())
+        self.assertIsNone(result["code"])
+        self.assertIsNone(result["commissioner"])
+        self.assertEqual(result["xmp"]["artist"], "画师 & <name>")
+        self.assertEqual(result["xmp"]["commissioner"], "@sorakage033")
+
+    def test_update_artist_without_reencoding(self):
+        stream = io.BytesIO()
+        Image.new("RGB", (740, 550), "#f5c4de").save(stream, "PNG")
+        saved = self.catalog.save(META, stream.getvalue())
+        paths = self.catalog.files(saved["item"]["id"])
+        originals = [p.read_bytes() for p in paths]
+        register = self.catalog.register.read_bytes()
+        # Simulate a failure after replacing both images and updating the register.
+        def fail_on_manifest(path, value):
+            if path == self.catalog.manifest:
+                raise OSError("disk full")
+            write_json(path, value)
+
+        with patch("catalog.write_json", side_effect=fail_on_manifest):
+            with self.assertRaises(OSError):
+                self.catalog.save({**saved["item"], "artist": "A & B"}, None)
+        self.assertEqual([p.read_bytes() for p in paths], originals)
+        self.assertEqual(self.catalog.register.read_bytes(), register)
+        self.assertEqual(self.catalog.items(), [saved["item"]])
+        with patch("catalog.process") as process:
+            for artist in ["春 & 夏 <A>", "", "Kai"]:
+                self.catalog.save({**saved["item"], "artist": artist, "url": ""}, None)
+                for p, old in zip(paths, originals):
+                    updated = p.read_bytes()
+                    self.assertEqual(updated[8:].rsplit(b"XMP ", 1)[0], old[8:].rsplit(b"XMP ", 1)[0])
+                    result = self.catalog.inspect(updated)
+                    self.assertTrue(result["exact"])
+                    self.assertEqual(result["xmp"]["artist"], artist)
+            process.assert_not_called()
 
     def test_real_transparent(self):
         original = (ROOT / "assets/main-Dxf-bem1.webp").read_bytes()
-        saved = self.catalog.save({**META, "nsfw": True}, original)
+        with patch("catalog.secrets.randbelow", return_value=123456):
+            saved = self.catalog.save({**META, "nsfw": True}, original)
         self.assertIs(self.catalog.items()[0]["nsfw"], True)
         self.assertEqual(saved["item"]["tags"], "春, 夏, NSFW")
         code, row = saved["code"], saved["item"]
@@ -159,7 +216,11 @@ class GalleryTest(unittest.TestCase):
         self.assertNotIn(code, self.catalog.manifest.read_text("utf-8"))
         self.assertEqual(json.loads(self.catalog.register.read_bytes())[code]["id"], row["id"])
         for path, size in zip(paths, (3607, 640)):
-            self.assertEqual(self.catalog.inspect(path.read_bytes()), {"code": code, "item": row, "exact": True})
+            expected = {"commissioner": "@sorakage033", "code": code, "artist": row["artist"],
+                        "source": "https://sorakage.com/gallery/"}
+            self.assertEqual(self.catalog.inspect(path.read_bytes()),
+                             {"code": code, "item": row, "exact": True,
+                              "commissioner": "@sorakage033", "xmp": expected})
             with Image.open(path) as im:
                 self.assertEqual((im.format, im.mode, max(im.size)), ("WEBP", "RGBA", size))
         with self.assertRaisesRegex(ValueError, "已导入"):
@@ -172,12 +233,14 @@ class GalleryTest(unittest.TestCase):
         exif[274] = 6
         exif[315] = "NEVER_PUBLISH"
         stream = io.BytesIO()
-        Image.new("RGB", (4320, 2160), "#f3dce8").save(stream, "JPEG", exif=exif)
+        Image.new("RGB", (4320, 2160), "#f3dce8").save(stream, "JPEG", exif=exif,
+                                                       xmp=b"<private>NEVER_PUBLISH</private>")
         full, thumb, size = watermark.process(stream.getvalue(), "SK724950")
         self.assertEqual(size, (1920, 3840))
         for data in [full, thumb]:
             self.assertNotIn(b"NEVER_PUBLISH", data)
             self.assertEqual(watermark.detect(data), "SK724950")
+            self.assertNotIn(b"dc:creator", attribution.packet_from(data))
             with Image.open(io.BytesIO(data)) as im:
                 self.assertFalse(im.getexif())
                 self.assertEqual(im.height, im.width * 2)

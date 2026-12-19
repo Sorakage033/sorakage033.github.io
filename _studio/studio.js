@@ -6,8 +6,8 @@ const studio = $('meta[name="studio"]');
 const token = studio.content;
 let queue = [], editing = null, objectURL, items = [], busy = false;
 
-// A running Python process may still be writing stronger Q marks.
-const needsRestart = studio.dataset.api !== "3";
+// An older running server only writes a numeric ID, without attribution.
+const needsRestart = studio.dataset.api !== "4";
 const restartMessage = "当前启动窗口仍在运行旧版本。请关闭启动窗口，再双击「启动画廊.cmd」使用新版水印。";
 if (needsRestart) status(restartMessage, true);
 
@@ -132,17 +132,28 @@ function inspect(files) {
     return status("每次请选择一张不超过 128 MB 的图片。", true);
   }
   run("正在本机检测水印，首次加载模型需要一点时间…", async () => {
-    const { code, item, exact } = await request("inspect", files[0]);
+    const { code, commissioner, item, exact, xmp } = await request("inspect", files[0]);
     status();
+    const lines = [];
     if (!code) {
-      result.textContent = "未读到有效的 TrustMark 编号。裁剪、截图或重新压缩可能影响识别。";
-    } else if (!item) {
-      result.textContent = "读到编号 " + code + "，本机没有对应作品。";
+      lines.push("未读到有效的 TrustMark 水印。裁剪、截图或重新压缩可能影响识别。");
     } else {
-      result.textContent = "编号 " + code + " · 《" + item.title + "》" +
-        (item.artist ? " · " + item.artist : "") +
-        (exact ? " · 与本机导出文件完全一致" : " · 编号匹配，文件内容与导出版本不同");
+      lines.push("TrustMark · " + (commissioner ? "委托人 " + commissioner : "旧版水印") + " · " + code);
+      lines.push(item ? "《" + item.title + "》" + (item.artist ? " · " + item.artist : "") +
+        (exact ? " · 与本机导出文件完全一致" : " · 编号匹配，文件内容与导出版本不同")
+        : "本机没有对应作品。");
     }
+    if (xmp) {
+      lines.push("XMP · 委托人 " + xmp.commissioner + " · " + xmp.code +
+        (xmp.artist ? " · 画师 " + xmp.artist : "") + " · " + xmp.source);
+      if (!code) lines.push("仅检测到可编辑的文件署名，未验证像素水印。");
+      if ((code && xmp.code !== code) || (commissioner && xmp.commissioner !== commissioner)) {
+        lines.push("注意，XMP 与像素水印不一致。");
+      }
+    } else {
+      lines.push("未读到本画廊的 XMP 署名。");
+    }
+    result.textContent = lines.join("\n");
   });
 }
 
@@ -192,7 +203,7 @@ form.onsubmit = event => {
     const result = editing
       ? await request("edit", JSON.stringify({ ...fields, id: editing.id }))
       : await request("import", queue[0], fields);
-    const detail = editing ? "展示信息已更新" : "两份 WebP 均已验证 · " + result.code;
+    const detail = editing ? "展示信息已更新" : "两份 WebP 的水印和 XMP 均已验证 · " + result.code;
     status("《" + result.item.title + "》" + detail + " · 已保存到本机，尚未发布。");
     if (!editing) queue.shift();
     showSelection();
