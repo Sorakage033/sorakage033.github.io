@@ -1,8 +1,15 @@
 "use strict";
 const $ = selector => document.querySelector(selector);
 const form = $("#editor"), preview = $("#preview"), photo = $("#photo");
-const token = $('meta[name="studio"]').content;
+const studio = $('meta[name="studio"]');
+const token = studio.content;
 let queue = [], editing = null, objectURL, items = [], busy = false;
+
+// A running Python process may serve the new form before it can save the flag.
+if (studio.dataset.api !== "2") {
+  form.elements.nsfw.disabled = true;
+  $("#nsfw-help").textContent = "当前启动窗口仍在运行旧版本。请先保存编辑并重启工作台，再设置 NSFW。";
+}
 
 async function request(action, data, fields) {
   const headers = { "X-Studio": token };
@@ -51,7 +58,11 @@ function showSelection(item = null) {
   $("#cancel").hidden = !item;
   $("#save").textContent = item ? "保存修改到本地仓库" : "处理并保存到本地仓库";
   if (item) {
-    for (const field of form.elements) if (field.name) field.value = item[field.name] ?? "";
+    for (const field of form.elements) {
+      if (!field.name) continue;
+      if (field.type === "checkbox") field.checked = item[field.name] === true;
+      else field.value = item[field.name] ?? "";
+    }
     photo.src = "/gallery/thumbs/" + item.id + ".webp";
     $("#queue").textContent = item.width + " × " + item.height + " px";
   } else if (file) {
@@ -77,7 +88,8 @@ async function refresh() {
     const title = document.createElement("strong");
     title.textContent = item.title;
     const by = document.createElement("small");
-    by.textContent = item.artist || "编辑信息";
+    button.classList.toggle("sensitive", !!item.nsfw);
+    by.textContent = (item.nsfw ? "NSFW · " : "") + (item.artist || "编辑信息");
     button.append(thumb, title, by);
     button.onclick = () => {
       if (queue.length) return status("请先处理队列中的原稿，或将它们移出队列。", true);
@@ -140,6 +152,7 @@ $("#cancel").onclick = () => { showSelection(); status(); };
 form.onsubmit = event => {
   event.preventDefault();
   const fields = Object.fromEntries(new FormData(form));
+  fields.nsfw = form.elements.nsfw.checked;
   if (!editing && !queue.length) return;
   run(editing ? "正在保存展示信息…" : "正在本机缩放、加水印并回读两个版本，首次加载模型可能需要一些时间…", async () => {
     const result = editing
@@ -165,7 +178,10 @@ $("#manage").onclick = () => tab(false);
 $("#check").onclick = () => tab(true);
 $("#publish").onclick = () => {
   if (queue.length || editing) return status("请先完成或取消当前编辑，再发布。", true);
-  $("#summary").textContent = "画廊共 " + items.length + " 幅。将把已保存的图片和公开信息推送到 Sorakage033/sorakage033.github.io 的 main 分支。";
+  const sensitive = items.filter(item => item.nsfw).length;
+  $("#summary").textContent = "画廊共 " + items.length + " 幅。" +
+    (sensitive ? "其中 " + sensitive + " 幅已标记 NSFW，图片文件仍可公开访问。" : "") +
+    "将把已保存的图片和公开信息推送到 Sorakage033/sorakage033.github.io 的 main 分支。";
   $("#confirm").returnValue = "";
   $("#confirm").showModal();
 };

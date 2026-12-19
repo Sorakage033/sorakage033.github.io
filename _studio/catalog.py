@@ -21,6 +21,10 @@ DESCRIPTIONS = ("description", "descriptionJa", "descriptionEn")
 
 def clean(values):
     result = {}
+    if "nsfw" in values:
+        if not isinstance(values["nsfw"], bool):
+            raise ValueError("NSFW 开关必须为开启或关闭。")
+        result["nsfw"] = values["nsfw"]
     for key, limit in FIELDS.items():
         value = values.get(key, "")
         if not isinstance(value, str) or len(value) > limit or re.search(r"[\x00-\x1f\x7f]", value):

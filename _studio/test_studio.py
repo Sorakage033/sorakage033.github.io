@@ -61,6 +61,22 @@ class GalleryTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 clean({**META, "descriptionEn": value})
 
+    def test_nsfw_toggle(self):
+        original = dict(id="0123456789abcdef", width=800, height=600, **clean(META))
+        self.catalog.manifest.write_text(json.dumps([original]), "utf-8")
+        self.assertFalse(self.catalog.items()[0].get("nsfw", False))
+        with patch("catalog.process") as process:
+            self.catalog.save({**original, "nsfw": True}, None)
+            self.assertIs(self.catalog.items()[0]["nsfw"], True)
+            self.catalog.save({**original, "description": "Edited"}, None)
+            self.assertIs(self.catalog.items()[0]["nsfw"], True)
+            self.catalog.save({**original, "nsfw": False}, None)
+            self.assertIs(self.catalog.items()[0]["nsfw"], False)
+            process.assert_not_called()
+        for flag in (0, 1, "false", "on", None):
+            with self.assertRaisesRegex(ValueError, "NSFW"):
+                clean({**META, "nsfw": flag})
+
     def test_fail_closed(self):
         with self.assertRaises(ValueError):
             self.catalog.save(META, b"not an image")
@@ -77,7 +93,8 @@ class GalleryTest(unittest.TestCase):
 
     def test_real_transparent(self):
         original = (ROOT / "assets/main-Dxf-bem1.webp").read_bytes()
-        saved = self.catalog.save(META, original)
+        saved = self.catalog.save({**META, "nsfw": True}, original)
+        self.assertIs(self.catalog.items()[0]["nsfw"], True)
         code, row = saved["code"], saved["item"]
         paths = self.catalog.files(row["id"])
         self.assertRegex(code, r"^SK[0-9]{6}$")

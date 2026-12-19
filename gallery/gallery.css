@@ -92,7 +92,27 @@ article { min-width: 0; }
   display: block; width: 100%; height: auto; border-radius: 16px; background: #f8e9e6;
   transition: transform .25s, box-shadow .25s;
 }
-.piece button:hover img { transform: translateY(-3px); box-shadow: 0 10px 20px #6f383820; }
+.piece button:not(.sensitive):hover img { transform: translateY(-3px); box-shadow: 0 10px 20px #6f383820; }
+.sensitive {
+  position: relative; isolation: isolate; overflow: hidden; background: #eddee4;
+  -webkit-touch-callout: none; user-select: none;
+}
+.sensitive img {
+  filter: blur(clamp(18px, 2.1vw, 32px)); transform: scale(1.15);
+  pointer-events: none; transition: filter .25s ease;
+}
+.nsfw-label {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border: 1px solid #ffffff70; background: #2b2037d9; border-radius: 30px;
+  padding: 6px 14px; color: #fff; font: 600 13px/1.5 system-ui, sans-serif;
+  white-space: nowrap; letter-spacing: .08em; pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .piece .sensitive:hover img { filter: blur(clamp(13px, 1.55vw, 24px)); }
+}
+@supports not (filter: blur(1px)) {
+  .sensitive img { visibility: hidden; }
+}
 .meta { display: flex; gap: 6px 12px; flex-wrap: wrap; justify-content: center; font-size: 14px; overflow-wrap: anywhere; }
 .meta a { color: #c1d9ff; text-decoration: none; }
 .meta a:hover { text-decoration: underline; }
@@ -113,6 +133,15 @@ body:has(#viewer[open]) { overflow: hidden; }
 #viewer button:hover, #viewer button[aria-pressed=true] { background: #695e77; }
 #zoom[aria-pressed=true] path:last-child { display: none; }
 #stage { min-height: 0; display: grid; place-items: center; overflow: auto; touch-action: pan-y pinch-zoom; }
+#viewer #reveal {
+  width: 100%; height: 100%; min-height: 0; border-radius: 0; background: transparent;
+}
+#reveal img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  filter: blur(clamp(36px, 5vw, 80px)); transform: none;
+}
+#reveal .nsfw-label { padding: 12px 20px; font-size: 15px; }
+#reveal:is(:focus-visible, :hover) .nsfw-label { border-color: white; background: #42364e; }
 #large { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; cursor: zoom-in; }
 #stage.zoomed { display: block; touch-action: auto; }
 .zoomed #large { display: block; width: auto; height: auto; min-width: 100%; min-height: 100%; object-fit: contain; cursor: zoom-out; }

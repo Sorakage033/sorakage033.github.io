@@ -7,8 +7,8 @@
   <meta name="description" content="收藏不同画师笔下的空影。">
   <link rel="stylesheet" href="/assets/index-p8hqV1oE.css">
   <link rel="stylesheet" href="/assets/responsive.css?v=2">
-  <link rel="stylesheet" href="gallery.css?v=3">
-  <script type="module" src="gallery.js?v=3"></script>
+  <link rel="stylesheet" href="gallery.css?v=4">
+  <script type="module" src="gallery.js?v=4"></script>
 </head>
 <body>
 <div id="app">
@@ -68,6 +68,10 @@
   </div>
   <div id="stage">
     <img id="large" alt="">
+    <button id="reveal" class="sensitive" hidden>
+      <img alt="" draggable="false">
+      <span class="nsfw-label">NSFW · <span data-copy="reveal"></span></span>
+    </button>
     <p id="broken" hidden data-copy="failed"></p>
   </div>
   <button id="prev" class="turn"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>

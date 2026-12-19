@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="studio" content="{{TOKEN}}">
+  <meta name="studio" content="{{TOKEN}}" data-api="{{API}}">
   <title>空影 · 画廊工作台</title>
   <link rel="stylesheet" href="studio.css">
   <script src="studio.js" defer></script>
@@ -55,6 +55,11 @@
               <img alt="选中作品预览" id="photo">
               <div class="bar"><span id="queue"></span><button type="button" id="skip">移出队列</button></div>
             </div>
+            <label class="sensitivity">
+              <strong>NSFW</strong>
+              <input type="checkbox" role="switch" name="nsfw" aria-label="NSFW" aria-describedby="nsfw-help">
+              <small id="nsfw-help">开启后，画廊缩略图会模糊显示，点击后可查看清晰大图。发布的图片文件仍然公开。</small>
+            </label>
             <aside>
               <h3>Adobe TrustMark Q</h3>
               <p>大图最长边 3840 px，缩略图 640 px。按原比例缩小，不放大。</p>

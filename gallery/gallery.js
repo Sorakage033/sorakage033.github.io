@@ -6,6 +6,7 @@ const copy = {
     empty: "第一批约稿正在整理中，过些日子再来看看吧。", back: "回到首页",
     credit: "感谢每一位为我作画的画师。请勿擅自转载或使用作品。",
     loading: "正在加载作品…", failed: "加载失败，请刷新页面重试。", reset: "清除筛选",
+    reveal: "点击查看",
     all: "全部", illustration: "插画", portrait: "头像", chibi: "Q 版", design: "设定图", other: "其他",
     artist: "全部画师", year: "全部年份", sort: "按日期排序", latest: "最新在前", oldest: "最早在前",
     count: n => n + " 幅作品", prev: "上一幅", next: "下一幅", close: "关闭", zoom: "放大", fit: "适应窗口",
@@ -15,6 +16,7 @@ const copy = {
     empty: "ただいま作品を整理中です。もう少しお待ちください。", back: "ホームに戻る",
     credit: "描いてくださった皆さまに感謝を込めて。作品の無断転載・使用はご遠慮ください。",
     loading: "読み込み中…", failed: "読み込めませんでした。ページを再読み込みしてください。", reset: "絞り込みを解除",
+    reveal: "クリックして表示",
     all: "すべて", illustration: "イラスト", portrait: "アイコン", chibi: "ミニキャラ", design: "設定画", other: "その他",
     artist: "すべての絵師", year: "すべての年", sort: "日付順", latest: "新しい順", oldest: "古い順",
     count: n => "作品 " + n + " 点", prev: "前の作品", next: "次の作品", close: "閉じる", zoom: "拡大", fit: "全体を表示",
@@ -24,6 +26,7 @@ const copy = {
     empty: "I’m putting together my first collection of commissions. Check back soon!", back: "Back home",
     credit: "Thank you to all the artists who brought me to life. Please ask before using or reposting their work.",
     loading: "Loading artwork…", failed: "Couldn’t load the artwork. Please refresh the page.", reset: "Clear filters",
+    reveal: "Click to view",
     all: "All", illustration: "Illustrations", portrait: "Icons", chibi: "Chibi", design: "Character sheets", other: "Other",
     artist: "All artists", year: "All years", sort: "Sort by date", latest: "Newest first", oldest: "Oldest first",
     count: n => n === 1 ? "1 artwork" : n + " artworks", prev: "Previous", next: "Next", close: "Close", zoom: "Zoom in", fit: "Fit to window",
@@ -31,6 +34,7 @@ const copy = {
 };
 const $ = selector => document.querySelector(selector);
 const viewer = $("#viewer"), stage = $("#stage"), large = $("#large");
+const reveal = $("#reveal"), preview = $("#reveal img");
 const artist = $("#artist"), year = $("#year"), sort = $("#sort");
 let lang, text, works, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
@@ -82,8 +86,15 @@ function card(item, index) {
   image.alt = title(item);
   image.src = imageURL(item, "thumbs");
   button.append(image);
-  button.setAttribute("aria-label", title(item));
-  button.onclick = () => open(index);
+  if (item.nsfw) {
+    image.draggable = false;
+    button.classList.add("sensitive");
+    button.append(element("span", "NSFW", "nsfw-label"));
+    button.setAttribute("aria-label", "NSFW · " + text.reveal + " · " + title(item));
+  } else {
+    button.setAttribute("aria-label", title(item));
+  }
+  button.onclick = () => open(index, true);
   content.append(button);
   slot.append(content);
   measure.observe(content, { box: "border-box" });
@@ -144,7 +155,7 @@ function render(language) {
   options(artist, values(i => i.artist), text.artist);
   options(year, values(i => i.date.slice(0, 4)).reverse(), text.year);
   renderGrid();
-  if (viewer.open) open(active);
+  if (viewer.open) open(active, reveal.hidden);
 }
 
 $("#filters").onchange = renderGrid;
@@ -165,7 +176,7 @@ function zoom(enabled) {
   stage.scrollLeft = enabled ? (stage.scrollWidth - stage.clientWidth) / 2 : 0;
 }
 
-function open(index) {
+function open(index, explicit = false) {
   active = (index + filtered.length) % filtered.length;
   const item = filtered[active];
   $("#position").textContent = (active + 1) + " / " + filtered.length;
@@ -179,29 +190,55 @@ function open(index) {
   $(".caption").scrollTop = 0;
   $(".caption").tabIndex = summary ? 0 : -1;
   $("#broken").hidden = true;
-  large.hidden = false;
-  large.src = imageURL(item, "images");
+  // Only a thumbnail click or the reveal button opts in to this particular work.
+  const covered = item.nsfw && !explicit;
+  large.hidden = true;
+  reveal.hidden = !covered;
+  $("#zoom").hidden = !!covered;
+  if (covered) {
+    large.removeAttribute("src");
+    preview.src = imageURL(item, "thumbs");
+  } else {
+    preview.removeAttribute("src");
+    large.src = imageURL(item, "images");
+  }
   if (!viewer.open) viewer.showModal();
   zoom(false);
 }
 
-large.onerror = () => { large.hidden = true; $("#broken").hidden = false; };
+large.onload = () => { large.hidden = !reveal.hidden; };
+large.onerror = () => {
+  if (!reveal.hidden || !large.hasAttribute("src")) return;
+  large.hidden = true;
+  $("#broken").hidden = false;
+};
+reveal.onclick = () => {
+  open(active, true);
+  $("#zoom").focus({ preventScroll: true });
+};
+viewer.onclose = () => {
+  large.removeAttribute("src");
+  preview.removeAttribute("src");
+};
 $("#close").onclick = () => viewer.close();
 $("#zoom").onclick = large.onclick = () => zoom(!stage.classList.contains("zoomed"));
 $("#prev").onclick = () => open(active - 1);
 $("#next").onclick = () => open(active + 1);
 viewer.onkeydown = event => {
-  if (stage.classList.contains("zoomed")) return;
+  if (filtered.length < 2 || stage.classList.contains("zoomed")) return;
   if (event.key === "ArrowLeft") open(active - 1);
   if (event.key === "ArrowRight") open(active + 1);
 };
 let start;
 stage.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
 stage.ontouchend = e => {
-  if (!start || stage.classList.contains("zoomed")) return;
+  if (!start || filtered.length < 2 || stage.classList.contains("zoomed")) return;
   const dx = e.changedTouches[0].clientX - start.clientX;
   const dy = e.changedTouches[0].clientY - start.clientY;
-  if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) open(active + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) {
+    if (e.cancelable) e.preventDefault();
+    open(active + (dx < 0 ? 1 : -1));
+  }
 };
 
 initLanguage(render);
