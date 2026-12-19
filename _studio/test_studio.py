@@ -36,6 +36,31 @@ class GalleryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             Catalog(self.catalog.root, self.catalog.gallery)
 
+    def test_optional_descriptions(self):
+        original = dict(id="0123456789abcdef", width=800, height=600, **clean(META))
+        self.catalog.manifest.write_text(json.dumps([original]), "utf-8")
+        self.assertEqual(self.catalog.items(), [original])
+        fields = dict(description=" 第一行\r\n第二行 ", descriptionJa="春の空", descriptionEn="Sky")
+        with patch("catalog.process") as process:
+            self.catalog.save({**original, **fields}, None)
+            item = self.catalog.items()[0]
+            self.assertEqual(item["description"], "第一行\n第二行")
+            self.assertEqual(item["descriptionJa"], "春の空")
+            self.assertEqual(item["descriptionEn"], "Sky")
+            self.catalog.save({**original, "descriptionJa": ""}, None)
+            item = self.catalog.items()[0]
+            self.assertNotIn("descriptionJa", item)
+            self.assertEqual(item["descriptionEn"], "Sky")
+            self.catalog.save({**item, "description": " \n", "descriptionEn": ""}, None)
+            self.assertEqual(self.catalog.items(), [original])
+            process.assert_not_called()
+
+    def test_description_limits(self):
+        self.assertEqual(clean({**META, "description": "空" * 500})["description"], "空" * 500)
+        for value in ("空" * 501, None, ["test"], "test\x00"):
+            with self.assertRaises(ValueError):
+                clean({**META, "descriptionEn": value})
+
     def test_fail_closed(self):
         with self.assertRaises(ValueError):
             self.catalog.save(META, b"not an image")

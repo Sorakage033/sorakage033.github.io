@@ -77,9 +77,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"error": "工具正在处理其他任务，请稍后重试。"}, 409)
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            bound = MAX_UPLOAD if self.path in ("/api/import", "/api/inspect") else 8192
+            # Allow all three descriptions and the existing fields in UTF-8.
+            bound = MAX_UPLOAD if self.path in ("/api/import", "/api/inspect") else 32 * 1024
             if size < 0 or size > bound:
-                raise ValueError("请求过大，每张图最多 128 MB。")
+                raise ValueError("每张图最多 128 MB。" if bound == MAX_UPLOAD else "展示信息过长。")
             self.connection.settimeout(60)
             data = self.rfile.read(size)
             if len(data) != size or (not data and self.path != "/api/publish"):

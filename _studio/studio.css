@@ -19,14 +19,14 @@ h2 { font-size: 19px; }
 h3 { font-size: 14px; color: var(--blue); margin-bottom: 6px; }
 p, small, span, summary { color: #716573; }
 p { margin-top: 5px; font-size: 14px; }
-a, input, button, select, summary { font: inherit; }
+a, input, textarea, button, select, summary { font: inherit; }
 button, summary { cursor: pointer; }
 button { color: var(--blue); padding: 8px 16px; border: 0; border-radius: 11px; background: #f4f6fc; font-weight: 600; }
 button:hover, summary:hover, a:hover { color: var(--red); }
 .primary { color: #fff; background: var(--red); padding: 11px 20px; }
 .primary:hover { color: #fff; background: #a63244; }
 button:disabled { opacity: .48; cursor: default; }
-input:focus-visible, button:focus-visible, select:focus-visible, .drop:focus-within { outline: 2px solid #6791cb; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, select:focus-visible, .drop:focus-within { outline: 2px solid #6791cb; }
 nav { display: flex; background: #eee9e9; border-radius: 13px; padding: 4px; }
 nav button { color: #716573; background: transparent; }
 nav button[aria-pressed=true] { background: white; box-shadow: 0 1px 5px #523a4715; color: var(--red); }
@@ -52,10 +52,11 @@ aside p { font-size: 13px; color: #52657c; }
 .fields label, summary { font-size: 14px; }
 .fields span { color: var(--red); font-size: 12px; }
 details label { display: block; margin-top: 8px; }
-input, select {
+input, select, textarea {
   display: block; margin-top: 5px; width: 100%; min-width: 0; height: 42px;
   padding: 8px 12px; background: #fffcfc; border-radius: 9px; border: 1px solid #e6dce0; color: inherit;
 }
+textarea { height: auto; min-height: 80px; resize: vertical; }
 .pair { display: grid; grid-template-columns: minmax(92px, 1fr) minmax(152px, 1.25fr); gap: 12px; }
 #save { margin-top: 6px; width: 100%; }
 #blank { padding: 28px 0; }

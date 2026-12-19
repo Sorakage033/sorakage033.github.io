@@ -51,7 +51,7 @@ function showSelection(item = null) {
   $("#cancel").hidden = !item;
   $("#save").textContent = item ? "保存修改到本地仓库" : "处理并保存到本地仓库";
   if (item) {
-    for (const field of form.elements) if (field.name) field.value = item[field.name];
+    for (const field of form.elements) if (field.name) field.value = item[field.name] ?? "";
     photo.src = "/gallery/thumbs/" + item.id + ".webp";
     $("#queue").textContent = item.width + " × " + item.height + " px";
   } else if (file) {

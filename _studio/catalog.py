@@ -16,6 +16,7 @@ CATEGORIES = ("illustration", "portrait", "chibi", "design", "other")
 ID = re.compile(r"[a-f0-9]{16}")
 FIELDS = {"title": 100, "ja": 100, "en": 100, "artist": 80, "url": 500,
           "date": 10, "category": 20, "tags": 160}
+DESCRIPTIONS = ("description", "descriptionJa", "descriptionEn")
 
 
 def clean(values):
@@ -25,6 +26,15 @@ def clean(values):
         if not isinstance(value, str) or len(value) > limit or re.search(r"[\x00-\x1f\x7f]", value):
             raise ValueError(f"请检查 {key} 字段的格式和长度。")
         result[key] = value.strip()
+    for key in DESCRIPTIONS:
+        value = values.get(key, "")
+        if not isinstance(value, str):
+            raise ValueError("作品简介必须是文本。")
+        value = value.replace("\r\n", "\n").replace("\r", "\n")
+        if len(value) > 500 or re.search(r"[\x00-\x09\x0b-\x1f\x7f]", value):
+            raise ValueError("每种语言的作品简介最多 500 字，支持换行。")
+        if value.strip():
+            result[key] = value.strip()
     if not result["title"]:
         raise ValueError("请填写一个公开的作品标题。")
     if result["url"]:
@@ -125,6 +135,10 @@ class Catalog:
             row = next((item for item in items if item["id"] == values.get("id")), None)
             if row is None:
                 raise ValueError("请先选择作品。")
+            # Missing fields from older clients are distinct from an explicit clear.
+            for key in DESCRIPTIONS:
+                if key in values and key not in fields:
+                    row.pop(key, None)
             row.update(fields)
             write_json(self.manifest, items)
             code = next((c for c, r in records.items() if r["id"] == row["id"]), None)

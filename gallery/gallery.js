@@ -34,6 +34,10 @@ const viewer = $("#viewer"), stage = $("#stage"), large = $("#large");
 const artist = $("#artist"), year = $("#year"), sort = $("#sort");
 let lang, text, works, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
+function description(item) {
+  const translated = lang === "ja" ? item.descriptionJa : lang === "en" ? item.descriptionEn : "";
+  return translated?.trim() || item.description?.trim() || "";
+}
 const imageURL = (item, folder) => folder + "/" + item.id + ".webp";
 
 function element(tag, value, className) {
@@ -81,6 +85,8 @@ function card(item, index) {
   button.setAttribute("aria-label", title(item));
   button.onclick = () => open(index);
   content.append(button, metadata(item));
+  const summary = description(item);
+  if (summary) content.append(element("p", summary, "excerpt"));
   slot.append(content);
   measure.observe(content, { box: "border-box" });
   return slot;
@@ -169,6 +175,11 @@ function open(index) {
   $("#name").textContent = large.alt = title(item);
   $("#info").replaceChildren(metadata(item));
   $("#tags").textContent = [text[item.category], ...item.tags.split(", ").filter(Boolean)].join("  ·  ");
+  const summary = description(item);
+  $("#description").textContent = summary;
+  $("#description").hidden = !summary;
+  $(".caption").scrollTop = 0;
+  $(".caption").tabIndex = summary ? 0 : -1;
   $("#broken").hidden = true;
   large.hidden = false;
   large.src = imageURL(item, "images");

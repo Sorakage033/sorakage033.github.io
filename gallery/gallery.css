@@ -95,6 +95,10 @@ article { min-width: 0; }
 .meta a:hover { text-decoration: underline; }
 .meta a::after { content: " ↗"; }
 .piece .meta { color: var(--muted); }
+.excerpt {
+  margin-top: 7px; font-size: 14px; line-height: 1.65; color: #635464; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
 body:has(#viewer[open]) { overflow: hidden; }
 #viewer {
   width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0;
@@ -118,6 +122,11 @@ body:has(#viewer[open]) { overflow: hidden; }
 #prev { left: 2vw; }
 #next { right: 2vw; }
 .caption { max-height: 26vh; overflow: auto; text-align: center; padding: 16px 5vw 22px; overflow-wrap: anywhere; }
+.caption:has(#description:not([hidden])) { max-height: min(36dvh, 350px); }
+#description {
+  width: fit-content; max-width: min(100%, 42rem); margin: 10px auto 0;
+  color: #f4edf4; text-align: start; white-space: pre-line; font-size: 15px; line-height: 1.75;
+}
 #name { font-size: 20px; }
 #info .meta { justify-content: center; }
 #info a { color: #c1d9ff; }
