@@ -37,6 +37,7 @@ const copy = {
   },
 };
 const $ = selector => document.querySelector(selector);
+const usageNote = $(".usage-note");
 const viewer = $("#viewer"), stage = $("#stage"), large = $("#large");
 const reveal = $("#reveal"), preview = $("#reveal img");
 const artist = $("#artist"), year = $("#year"), sort = $("#sort");
@@ -161,6 +162,7 @@ function render(language) {
   text = copy[lang];
   document.title = text.title + " · " + (lang === "en" ? "Sorakage" : "空影");
   $('meta[name="description"]').content = text.intro;
+  $("#dismiss-usage").setAttribute("aria-label", text.close);
   for (const node of document.querySelectorAll("[data-copy]")) node.textContent = text[node.dataset.copy];
   for (const id of ["artist", "year", "sort", "prev", "next", "close", "zoom"]) {
     $("#" + id).setAttribute("aria-label", text[id]);
@@ -274,6 +276,16 @@ stage.ontouchend = e => {
   }
 };
 
+// Let the progress bar drive dismissal so re-rendering the gallery never restarts it.
+function dismissUsage() {
+  usageNote.classList.add("leaving");
+}
+$("#dismiss-usage").onclick = dismissUsage;
+usageNote.addEventListener("animationend", ({ animationName }) => {
+  if (animationName === "usage-fill") dismissUsage();
+  if (animationName === "usage-out") usageNote.hidden = true;
+});
+usageNote.hidden = false;
 initLanguage(render);
 try {
   const response = await fetch("gallery.json", { cache: "no-cache" });
