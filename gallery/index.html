@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/assets/index-p8hqV1oE.css">
   <link rel="stylesheet" href="/assets/responsive.css?v=2">
   <link rel="stylesheet" href="gallery.css?v=4">
-  <script type="module" src="gallery.js?v=7"></script>
+  <script type="module" src="gallery.js?v=8"></script>
 </head>
 <body>
 <div id="app">
@@ -52,7 +52,11 @@
         <div class="selectors">
           <select id="artist"></select>
           <select id="year"></select>
-          <select id="sort"><option value="desc" data-copy="latest"></option><option value="asc" data-copy="oldest"></option></select>
+          <select id="sort" autocomplete="off">
+            <option value="random" data-copy="random" selected>随机</option>
+            <option value="desc" data-copy="latest"></option>
+            <option value="asc" data-copy="oldest"></option>
+          </select>
         </div>
       </form>
       <div id="results" role="status"></div>

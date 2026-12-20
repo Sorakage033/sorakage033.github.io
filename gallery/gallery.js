@@ -9,7 +9,7 @@ const copy = {
     loading: "正在加载作品…", failed: "加载失败，请刷新页面重试。", reset: "清除筛选",
     reveal: "点击查看",
     all: "全部", illustration: "插画", portrait: "头像", chibi: "Q 版", design: "设定图", other: "其他",
-    artist: "全部画师", year: "全部年份", sort: "按日期排序", latest: "最新在前", oldest: "最早在前",
+    artist: "全部画师", year: "全部年份", sort: "排序方式", random: "随机", latest: "最新在前", oldest: "最早在前",
     count: n => n + " 幅作品", prev: "上一幅", next: "下一幅", close: "关闭", zoom: "放大", fit: "适应窗口",
   },
   ja: {
@@ -19,7 +19,7 @@ const copy = {
     loading: "読み込み中…", failed: "読み込めませんでした。ページを再読み込みしてください。", reset: "絞り込みを解除",
     reveal: "クリックして表示",
     all: "すべて", illustration: "イラスト", portrait: "アイコン", chibi: "ミニキャラ", design: "設定画", other: "その他",
-    artist: "すべての絵師", year: "すべての年", sort: "日付順", latest: "新しい順", oldest: "古い順",
+    artist: "すべての絵師", year: "すべての年", sort: "並び順", random: "ランダム", latest: "新しい順", oldest: "古い順",
     count: n => "作品 " + n + " 点", prev: "前の作品", next: "次の作品", close: "閉じる", zoom: "拡大", fit: "全体を表示",
   },
   en: {
@@ -29,7 +29,7 @@ const copy = {
     loading: "Loading artwork…", failed: "Couldn’t load the artwork. Please refresh the page.", reset: "Clear filters",
     reveal: "Click to view",
     all: "All", illustration: "Illustrations", portrait: "Icons", chibi: "Chibi", design: "Character sheets", other: "Other",
-    artist: "All artists", year: "All years", sort: "Sort by date", latest: "Newest first", oldest: "Oldest first",
+    artist: "All artists", year: "All years", sort: "Sort order", random: "Random", latest: "Newest first", oldest: "Oldest first",
     count: n => n === 1 ? "1 artwork" : n + " artworks", prev: "Previous", next: "Next", close: "Close", zoom: "Zoom in", fit: "Fit to window",
   },
 };
@@ -37,7 +37,8 @@ const $ = selector => document.querySelector(selector);
 const viewer = $("#viewer"), stage = $("#stage"), large = $("#large");
 const reveal = $("#reveal"), preview = $("#reveal img");
 const artist = $("#artist"), year = $("#year"), sort = $("#sort");
-let lang, text, works, filtered, active, category = "all", failed = false;
+const randomFirstId = "a1c23070088ab89a"; // こめりな · 空影常服
+let lang, text, works, ordered, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
 function description(item) {
   const translated = lang === "ja" ? item.descriptionJa : lang === "en" ? item.descriptionEn : "";
@@ -102,16 +103,31 @@ function card(item, index) {
   return slot;
 }
 
-function renderGrid() {
-  const dir = sort.value === "asc" ? 1 : -1;
-  filtered = works.filter(item =>
-    (category === "all" || category === item.category) &&
-    (!artist.value || artist.value === item.artist) &&
-    (!year.value || item.date.startsWith(year.value))
-  ).sort((a, b) => {
+function orderWorks(items, mode) {
+  if (mode === "random") {
+    const first = items.find(item => item.id === randomFirstId);
+    const rest = items.filter(item => item !== first);
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    if (first) rest.unshift(first);
+    return rest;
+  }
+  const dir = mode === "asc" ? 1 : -1;
+  return [...items].sort((a, b) => {
     if (!a.date || !b.date) return Number(!a.date) - Number(!b.date);
     return dir * a.date.localeCompare(b.date);
   });
+}
+
+function renderGrid() {
+  // Filter the same order across language changes and viewer navigation.
+  filtered = ordered.filter(item =>
+    (category === "all" || category === item.category) &&
+    (!artist.value || artist.value === item.artist) &&
+    (!year.value || item.date.startsWith(year.value))
+  );
   for (const button of $("#categories").children) {
     button.setAttribute("aria-pressed", button.value === category);
   }
@@ -159,7 +175,10 @@ function render(language) {
   if (viewer.open) open(active, reveal.hidden);
 }
 
-$("#filters").onchange = renderGrid;
+$("#filters").onchange = event => {
+  if (event.target === sort) ordered = orderWorks(works, sort.value);
+  renderGrid();
+};
 $("#filters").onsubmit = event => event.preventDefault();
 $("#reset").onclick = () => {
   category = "all";
@@ -249,6 +268,7 @@ try {
   const items = await response.json();
   if (!Array.isArray(items) || items.some(item => !/^[a-f0-9]{16}$/.test(item.id))) throw Error("Invalid catalog");
   works = items;
+  ordered = orderWorks(works, sort.value);
 } catch {
   failed = true;
 }
