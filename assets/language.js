@@ -3,7 +3,7 @@ const preferenceKey = "sorakage.language";
 const messages = {
   "zh-CN": {
     title: "空影的个人主页",
-    description: "我是空影，一只生活在虚拟宇宙中的电子狐狸。在这里找到我的 VRChat 主页和社交链接。",
+    description: "我是空影，一只住在虚拟宇宙里的电子狐狸！这里有我的画廊、VRChat 主页和社交链接",
     navigation: "主导航",
     home: "首页",
     gallery: "画廊",
@@ -12,32 +12,32 @@ const messages = {
     auto: "跟随浏览器",
     shortName: "中",
     intro: "我是空影",
-    tagline: "「虚拟宇宙中的电子狐狸」",
-    welcome: "欢迎来到我的个人主页！",
-    profile: "前往我的 VRChat 主页",
+    tagline: "「虚拟宇宙里的电子狐狸」",
+    welcome: "欢迎来我的主页逛逛！",
+    profile: "查看我的 VRChat 主页",
     social: "社交链接",
     rights: "版权所有",
   },
   ja: {
-    title: "空影の個人サイト",
-    description: "仮想宇宙に暮らす電子キツネ、空影です。VRChat のプロフィールや SNS へのリンクをまとめました。",
+    title: "空影のホームページ",
+    description: "仮想世界に暮らす電子キツネの空影です！ギャラリーやVRChatのプロフィール、SNSへのリンクはこちら",
     navigation: "メインナビゲーション",
     home: "ホーム",
     gallery: "ギャラリー",
     links: "リンク",
     language: "表示言語",
-    auto: "ブラウザの設定に合わせる",
+    auto: "ブラウザの言語に合わせる",
     shortName: "日",
     intro: "空影です",
-    tagline: "「仮想宇宙の電子キツネ」",
-    welcome: "空影の個人サイトへようこそ！",
-    profile: "VRChatのプロフィールへ",
+    tagline: "「仮想世界に暮らす電子キツネ」",
+    welcome: "遊びに来てくれてありがとう！",
+    profile: "VRChatでプロフィールを見る",
     social: "リンク集",
-    rights: "全著作権所有",
+    rights: "All rights reserved",
   },
   en: {
     title: "Sora Kage | Personal Website",
-    description: "I'm Sora Kage, a digital fox in a virtual universe. Find my VRChat profile and social links here.",
+    description: "I’m Sora Kage, a digital fox from a virtual universe! Explore my gallery and find me on VRChat and social media",
     navigation: "Main navigation",
     home: "Home",
     gallery: "Gallery",
@@ -46,11 +46,11 @@ const messages = {
     auto: "Use browser language",
     shortName: "EN",
     intro: "I’m Sora Kage",
-    tagline: "“A digital fox in a virtual universe”",
-    welcome: "Welcome to my homepage!",
+    tagline: "A digital fox from a virtual universe",
+    welcome: "Thanks for stopping by!",
     profile: "View my VRChat profile",
     social: "Find me online",
-    rights: "All rights reserved.",
+    rights: "All rights reserved",
   },
 };
 
@@ -130,7 +130,7 @@ export function initLanguage(renderGallery) {
     document.querySelector(".hero-welcome").textContent = copy.welcome;
     document.querySelector(".cta-button").textContent = copy.profile;
     document.querySelector("#social .section-title").textContent = copy.social;
-    document.querySelector(".footer-container p").textContent = `© ${year} Sora Kage. ${copy.rights}`;
+    document.querySelector(".footer-container p").textContent = `© ${year} Sora Kage · ${copy.rights}`;
   }
 
   select.addEventListener("change", () => {

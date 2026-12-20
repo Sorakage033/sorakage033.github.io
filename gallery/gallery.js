@@ -1,36 +1,36 @@
-import { initLanguage } from "/assets/language.js?v=2";
+import { initLanguage } from "/assets/language.js?v=3";
 import { artworkTags } from "/assets/tags.js";
 
 const copy = {
   "zh-CN": {
-    title: "约稿画廊", intro: "每一位画师眼里的空影，都有一点不一样。",
-    empty: "第一批约稿正在整理中，过些日子再来看看吧。", back: "回到首页",
-    credit: "感谢每一位为我作画的画师。请勿擅自转载或使用作品。",
-    loading: "正在加载作品…", failed: "加载失败，请刷新页面重试。", reset: "清除筛选",
+    title: "约稿画廊", intro: "每位画师笔下的空影，都有一点不一样",
+    empty: "作品还在整理中，过几天再来看看吧", back: "回到首页",
+    credit: "谢谢每一位为我画画的老师！", permission: "未经许可，请勿转载或使用这些作品",
+    loading: "正在加载作品…", failed: "作品加载失败，请刷新页面重试", reset: "清除筛选",
     reveal: "点击查看",
     all: "全部", illustration: "插画", portrait: "头像", chibi: "Q 版", design: "设定图", other: "其他",
     artist: "全部画师", year: "全部年份", sort: "排序方式", random: "随机", latest: "最新在前", oldest: "最早在前",
     count: n => n + " 幅作品", prev: "上一幅", next: "下一幅", close: "关闭", zoom: "放大", fit: "适应窗口",
   },
   ja: {
-    title: "ギャラリー", intro: "描いてくださる方によって、空影の表情も少しずつ変わります。",
-    empty: "ただいま作品を整理中です。もう少しお待ちください。", back: "ホームに戻る",
-    credit: "描いてくださった皆さまに感謝を込めて。作品の無断転載・使用はご遠慮ください。",
-    loading: "読み込み中…", failed: "読み込めませんでした。ページを再読み込みしてください。", reset: "絞り込みを解除",
-    reveal: "クリックして表示",
+    title: "ギャラリー", intro: "描く人によって、空影の表情もちょっとずつ違うよ",
+    empty: "ただいま準備中です！また遊びに来てね", back: "ホームに戻る",
+    credit: "空影を描いてくださった皆さん、ありがとうございます！", permission: "作品の無断転載・無断使用はご遠慮ください",
+    loading: "読み込み中…", failed: "読み込みに失敗しました　ページを再読み込みしてください", reset: "絞り込みを解除",
+    reveal: "作品を表示",
     all: "すべて", illustration: "イラスト", portrait: "アイコン", chibi: "ミニキャラ", design: "設定画", other: "その他",
     artist: "すべての絵師", year: "すべての年", sort: "並び順", random: "ランダム", latest: "新しい順", oldest: "古い順",
-    count: n => "作品 " + n + " 点", prev: "前の作品", next: "次の作品", close: "閉じる", zoom: "拡大", fit: "全体を表示",
+    count: n => "全" + n + "点", prev: "前の作品", next: "次の作品", close: "閉じる", zoom: "拡大", fit: "全体を表示",
   },
   en: {
-    title: "Art Gallery", intro: "Each artist sees a slightly different side of Sora Kage.",
-    empty: "I’m putting together my first collection of commissions. Check back soon!", back: "Back home",
-    credit: "Thank you to all the artists who brought me to life. Please ask before using or reposting their work.",
-    loading: "Loading artwork…", failed: "Couldn’t load the artwork. Please refresh the page.", reset: "Clear filters",
-    reveal: "Click to view",
-    all: "All", illustration: "Illustrations", portrait: "Icons", chibi: "Chibi", design: "Character sheets", other: "Other",
+    title: "Art Gallery", intro: "Every artist brings out a different side of me",
+    empty: "I’m still putting the gallery together, so check back soon!", back: "Back to homepage",
+    credit: "Thanks to everyone who’s drawn me!", permission: "Please get permission before using or reposting the artwork",
+    loading: "Loading artwork…", failed: "Couldn’t load the artwork — refresh the page to try again", reset: "Clear filters",
+    reveal: "View artwork",
+    all: "All", illustration: "Illustrations", portrait: "Profile pictures", chibi: "Chibi", design: "Character sheets", other: "Other",
     artist: "All artists", year: "All years", sort: "Sort order", random: "Random", latest: "Newest first", oldest: "Oldest first",
-    count: n => n === 1 ? "1 artwork" : n + " artworks", prev: "Previous", next: "Next", close: "Close", zoom: "Zoom in", fit: "Fit to window",
+    count: n => n === 1 ? "1 piece" : n + " pieces", prev: "Previous artwork", next: "Next artwork", close: "Close", zoom: "Zoom in", fit: "Fit to window",
   },
 };
 const $ = selector => document.querySelector(selector);
@@ -40,9 +40,18 @@ const artist = $("#artist"), year = $("#year"), sort = $("#sort");
 const randomFirstId = "a1c23070088ab89a"; // こめりな · 空影常服
 let lang, text, works, ordered, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
+const tagTranslations = new Map([
+  ["空影", { en: "Sora Kage" }],
+  ["Q版", { ja: "ミニキャラ", en: "Chibi" }],
+  ["泳装", { ja: "水着", en: "Swimwear" }],
+  ["蛋糕", { ja: "ケーキ", en: "Cake" }],
+  ["常服", { ja: "普段着", en: "Everyday wear" }],
+]);
 function description(item) {
   const translated = lang === "ja" ? item.descriptionJa : lang === "en" ? item.descriptionEn : "";
-  return translated?.trim() || item.description?.trim() || "";
+  const value = translated?.trim() || item.description?.trim() || "";
+  // Omit a single final period on each line, keeping ellipses and embedded dots.
+  return value.replace(/(^|[^.。．])[.。．](?=[ \t]*$)/gm, "$1");
 }
 const imageURL = (item, folder) => folder + "/" + item.id + ".webp?v=3";
 
@@ -203,7 +212,8 @@ function open(index, explicit = false) {
   $("#prev").hidden = $("#next").hidden = filtered.length < 2;
   $("#name").textContent = large.alt = title(item);
   $("#info").replaceChildren(metadata(item));
-  $("#tags").textContent = [text[item.category], ...artworkTags(item.tags, item.nsfw)].join("  ·  ");
+  const tags = artworkTags(item.tags, item.nsfw).map(tag => tagTranslations.get(tag)?.[lang] ?? tag);
+  $("#tags").textContent = [text[item.category], ...tags].join("  ·  ");
   const summary = description(item);
   $("#description").textContent = summary;
   $("#description").hidden = !summary;
