@@ -34,6 +34,18 @@ h1 {
 }
 :lang(en) h1 { letter-spacing: -.035em; }
 .copy p { font-size: clamp(16px, 1.4vw, 21px); text-wrap: balance; }
+.usage-note {
+  display: flex; align-items: flex-start; gap: 10px; width: fit-content;
+  margin-top: 20px; padding: 11px 16px; border: 1px solid #f3d5ca; border-radius: 12px;
+  background: #fff4ee; color: #723c37; text-align: start; font-size: clamp(14px, 1.05vw, 16px);
+}
+.usage-note svg {
+  flex: none; width: 1.45em; height: 1.6em; fill: none; stroke: #b34436;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.usage-note div { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.usage-note strong { color: #9f352c; }
+.usage-note span { text-wrap: balance; }
 #notice:not(:empty) { color: var(--muted); margin-top: 8px; text-wrap: pretty; }
 .back {
   display: inline-flex; align-items: center; gap: 10px; border-radius: 40px; margin-top: 32px;
@@ -175,6 +187,7 @@ body:has(#viewer[open]) { overflow: hidden; }
   .empty { width: 92%; }
   .back { margin-top: 22px; padding: 11px 20px; }
   .copy p { font-size: 15px; }
+  .usage-note { margin-top: 16px; padding: 10px 12px; gap: 8px; }
   #notice { font-size: 14px; }
   .piece button, .piece img { border-radius: 10px; }
   #filters :is(button, select) { padding: 6px 12px; font-size: 14px; }

@@ -5,7 +5,8 @@ const copy = {
   "zh-CN": {
     title: "约稿画廊", intro: "每位画师笔下的空影，都有一点不一样",
     empty: "作品还在整理中，过几天再来看看吧", back: "回到首页",
-    credit: "谢谢每一位为我画画的老师！", permission: "未经许可，请勿转载或使用这些作品",
+    displayOnly: "图片仅供展示", permission: "禁止转载、再发布或将图片纳入 AI 训练集",
+    credit: "谢谢每一位为我画画的老师！",
     loading: "正在加载作品…", failed: "作品加载失败，请刷新页面重试", reset: "清除筛选",
     reveal: "点击查看",
     all: "全部", illustration: "插画", portrait: "头像", chibi: "Q 版", design: "设定图", other: "其他",
@@ -15,7 +16,8 @@ const copy = {
   ja: {
     title: "ギャラリー", intro: "描く人によって、空影の表情もちょっとずつ違うよ",
     empty: "ただいま準備中です！また遊びに来てね", back: "ホームに戻る",
-    credit: "空影を描いてくださった皆さん、ありがとうございます！", permission: "作品の無断転載・無断使用はご遠慮ください",
+    displayOnly: "画像は閲覧専用です", permission: "転載・再投稿・AI学習用データセットへの収録を禁止します",
+    credit: "空影を描いてくださった皆さん、ありがとうございます！",
     loading: "読み込み中…", failed: "読み込みに失敗しました　ページを再読み込みしてください", reset: "絞り込みを解除",
     reveal: "作品を表示",
     all: "すべて", illustration: "イラスト", portrait: "アイコン", chibi: "ミニキャラ", design: "設定画", other: "その他",
@@ -25,7 +27,8 @@ const copy = {
   en: {
     title: "Art Gallery", intro: "Every artist brings out a different side of me",
     empty: "I’m still putting the gallery together, so check back soon!", back: "Back to homepage",
-    credit: "Thanks to everyone who’s drawn me!", permission: "Please get permission before using or reposting the artwork",
+    displayOnly: "For display only", permission: "Do not repost, republish, or include these images in AI training datasets",
+    credit: "Thanks to everyone who’s drawn me!",
     loading: "Loading artwork…", failed: "Couldn’t load the artwork — refresh the page to try again", reset: "Clear filters",
     reveal: "View artwork",
     all: "All", illustration: "Illustrations", portrait: "Profile pictures", chibi: "Chibi", design: "Character sheets", other: "Other",
@@ -41,7 +44,7 @@ const randomFirstId = "a1c23070088ab89a"; // こめりな · 空影常服
 let lang, text, works, ordered, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
 const tagTranslations = new Map([
-  ["空影", { en: "Sora Kage" }],
+  ["空影", { en: "Sorakage" }],
   ["Q版", { ja: "ミニキャラ", en: "Chibi" }],
   ["泳装", { ja: "水着", en: "Swimwear" }],
   ["蛋糕", { ja: "ケーキ", en: "Cake" }],
@@ -156,7 +159,7 @@ function options(select, values, label) {
 function render(language) {
   lang = language;
   text = copy[lang];
-  document.title = text.title + " · " + (lang === "en" ? "Sora Kage" : "空影");
+  document.title = text.title + " · " + (lang === "en" ? "Sorakage" : "空影");
   $('meta[name="description"]').content = text.intro;
   for (const node of document.querySelectorAll("[data-copy]")) node.textContent = text[node.dataset.copy];
   for (const id of ["artist", "year", "sort", "prev", "next", "close", "zoom"]) {
