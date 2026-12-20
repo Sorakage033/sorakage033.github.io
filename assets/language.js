@@ -11,7 +11,8 @@ const messages = {
     language: "网站语言",
     auto: "跟随浏览器",
     shortName: "中",
-    intro: "我是空影",
+    logoAlt: "SORA KAGE",
+    introHtml: "我是空影",
     tagline: "「虚拟宇宙里的电子狐狸」",
     welcome: "欢迎来我的主页逛逛！",
     profile: "查看我的 VRChat 主页",
@@ -19,8 +20,8 @@ const messages = {
     rights: "版权所有",
   },
   ja: {
-    title: "空影のホームページ",
-    description: "仮想世界に暮らす電子キツネの空影です！ギャラリーやVRChatのプロフィール、SNSへのリンクはこちら",
+    title: "空影（こいん）のホームページ",
+    description: "仮想世界に暮らす電子キツネの空影（こいん）です！ギャラリーやVRChatのプロフィール、SNSへのリンクはこちら",
     navigation: "メインナビゲーション",
     home: "ホーム",
     gallery: "ギャラリー",
@@ -28,7 +29,8 @@ const messages = {
     language: "表示言語",
     auto: "ブラウザの言語に合わせる",
     shortName: "日",
-    intro: "空影です",
+    logoAlt: "空影（こいん）",
+    introHtml: "<ruby>空影<rp>（</rp><rt>こいん</rt><rp>）</rp></ruby>です",
     tagline: "「仮想世界に暮らす電子キツネ」",
     welcome: "遊びに来てくれてありがとう！",
     profile: "VRChatでプロフィールを見る",
@@ -36,8 +38,8 @@ const messages = {
     rights: "All rights reserved",
   },
   en: {
-    title: "Sora Kage | Personal Website",
-    description: "I’m Sora Kage, a digital fox from a virtual universe! Explore my gallery and find me on VRChat and social media",
+    title: "Sorakage | Personal Website",
+    description: "I’m Sorakage (pronounced Koin), a digital fox from a virtual universe! Explore my gallery and find me on VRChat and social media",
     navigation: "Main navigation",
     home: "Home",
     gallery: "Gallery",
@@ -45,7 +47,8 @@ const messages = {
     language: "Language",
     auto: "Use browser language",
     shortName: "EN",
-    intro: "I’m Sora Kage",
+    logoAlt: "Sorakage",
+    introHtml: "I’m Sorakage <small>(pronounced Koin)</small>",
     tagline: "A digital fox from a virtual universe",
     welcome: "Thanks for stopping by!",
     profile: "View my VRChat profile",
@@ -112,8 +115,6 @@ export function initLanguage(renderGallery) {
     const name = select.querySelector(`[value="${language}"]`).textContent;
 
     document.documentElement.lang = language;
-    document.title = copy.title;
-    document.querySelector('meta[name="description"]').content = copy.description;
     nav.setAttribute("aria-label", copy.navigation);
     home.textContent = copy.home;
     social.textContent = copy.links;
@@ -125,12 +126,16 @@ export function initLanguage(renderGallery) {
     select.value = preference;
     if (renderGallery) return renderGallery(language);
 
-    document.querySelector(".hero-title").textContent = copy.intro;
+    document.title = copy.title;
+    document.querySelector('meta[name="description"]').content = copy.description;
+    nav.querySelector(".nav-logo-img").alt = copy.logoAlt;
+    document.querySelector(".hero-title").innerHTML = copy.introHtml;
     document.querySelector(".hero-subtitle").textContent = copy.tagline;
     document.querySelector(".hero-welcome").textContent = copy.welcome;
     document.querySelector(".cta-button").textContent = copy.profile;
     document.querySelector("#social .section-title").textContent = copy.social;
-    document.querySelector(".footer-container p").textContent = `© ${year} Sora Kage · ${copy.rights}`;
+    const owner = language === "en" ? "Sorakage" : "Sora Kage";
+    document.querySelector(".footer-container p").textContent = `© ${year} ${owner} · ${copy.rights}`;
   }
 
   select.addEventListener("change", () => {
