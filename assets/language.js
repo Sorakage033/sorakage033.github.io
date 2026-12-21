@@ -76,15 +76,11 @@ function readPreference() {
   return "auto";
 }
 
-// The published Vue bundle mounts the static page synchronously on import.
 export function initLanguage(renderGallery) {
   const nav = document.querySelector(".navbar");
   const home = nav.querySelector('[href$="#home"]');
   const social = nav.querySelector('[href$="#social"]');
-  const gallery = home.cloneNode(false);
-  gallery.href = "/gallery/";
-  (renderGallery ? gallery : home).setAttribute("aria-current", "page");
-  social.before(gallery);
+  const gallery = nav.querySelector('[href="/gallery/"]');
   const picker = document.createElement("template");
   picker.innerHTML = `
   <label class="language-picker">

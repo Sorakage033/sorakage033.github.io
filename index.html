@@ -8,15 +8,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>空影的个人主页</title>
     <meta name="description" content="我是空影，一只住在虚拟宇宙里的电子狐狸！这里有我的画廊、VRChat 主页和社交链接" />
-    <script type="module">
-      import "/assets/index-DUxxrsDr.js";
-      import { initLanguage } from "/assets/language.js?v=4";
-      initLanguage();
-    </script>
-    <link rel="stylesheet" crossorigin href="/assets/index-p8hqV1oE.css">
-    <link rel="stylesheet" href="/assets/responsive.css?v=3">
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/assets/home.css">
+    <link rel="modulepreload" href="/assets/language.js?v=5">
+    <script type="module" src="/assets/home.js"></script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <nav class="navbar" aria-label="主导航">
+        <div class="nav-container">
+          <div class="nav-logo">
+            <img class="nav-logo-img" alt="SORA KAGE" width="524" height="142"
+                 src="/assets/images/logo-524.webp"
+                 srcset="/assets/images/logo-262.webp 262w, /assets/images/logo-524.webp 524w, /assets/images/logo-786.webp 786w"
+                 sizes="(min-width: 1440px) 222px, 148px">
+          </div>
+          <div class="nav-links">
+            <a href="#home" aria-current="page">首页</a>
+            <a href="/gallery/">画廊</a>
+            <a href="#social">社交链接</a>
+          </div>
+        </div>
+      </nav>
+      <main>
+        <section id="home" class="hero-section">
+          <div class="hero-container">
+            <div class="hero-left">
+              <h1 class="hero-title">我是空影</h1>
+              <p class="hero-subtitle">「虚拟宇宙里的电子狐狸」</p>
+              <p class="hero-welcome">欢迎来我的主页逛逛！</p>
+              <a class="cta-button" href="https://vrchat.com/home/user/usr_c64980fd-d7ce-4acb-a5af-3199c2789b77" target="_blank" rel="noopener">查看我的 VRChat 主页</a>
+            </div>
+          </div>
+        </section>
+        <section id="social" class="social-section">
+          <div class="section-container">
+            <h2 class="section-title">社交链接</h2>
+            <div class="social-links">
+              <a class="social-button" href="https://space.bilibili.com/1787843">
+                <svg class="social-icon" aria-hidden="true"><use href="/assets/icons.svg#bilibili"/></svg>
+                Bilibili
+              </a>
+              <a class="social-button" href="https://x.com/sorakage033">
+                <svg class="social-icon" aria-hidden="true"><use href="/assets/icons.svg#twitter"/></svg>
+                Twitter
+              </a>
+              <a class="social-button" href="https://discord.com/invite/Rv2rvkHuEK">
+                <svg class="social-icon" aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg>
+                Discord
+              </a>
+              <a class="social-button" href="https://vrchat.com/home/user/usr_c64980fd-d7ce-4acb-a5af-3199c2789b77">
+                <svg class="social-icon" aria-hidden="true"><use href="/assets/icons.svg#vrchat"/></svg>
+                VRChat
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="footer">
+        <div class="footer-container"><p>© Sora Kage · 版权所有</p></div>
+      </footer>
+    </div>
   </body>
 </html>

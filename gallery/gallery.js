@@ -1,4 +1,4 @@
-import { initLanguage } from "/assets/language.js?v=3";
+import { initLanguage } from "/assets/language.js?v=5";
 import { artworkTags } from "/assets/tags.js";
 
 const copy = {

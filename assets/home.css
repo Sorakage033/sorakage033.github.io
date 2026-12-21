@@ -1,0 +1,376 @@
+/* The two layers share the same image request and move at different speeds. */
+.hero-section {
+  min-height: calc(100vh - 90px);
+  display: flex;
+  align-items: center;
+  background: linear-gradient(to bottom, #fff, var(--primary-bg));
+  position: relative;
+  overflow: hidden;
+  --parallax-offset: 0px;
+}
+
+.hero-section::before,
+.hero-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("main-Dxf-bem1.webp");
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-attachment: fixed;
+}
+
+.hero-section::before {
+  background-position: right 5vw center;
+  transform: translateY(calc(var(--parallax-offset) * .8)) scale(1.1);
+  filter: blur(1px);
+  opacity: .15;
+}
+
+.hero-section::after {
+  background-position: right -15vw center;
+  transform: translateY(var(--parallax-offset));
+  z-index: 2;
+}
+
+/* Image names give pixel height. Keep the full WebP for larger screens and
+   browsers without typed image-set support. Both layers use the same source. */
+@media (max-height: 1700px) {
+  .hero-section::before, .hero-section::after {
+    background-image: image-set(
+      url("images/hero-1675.avif") type("image/avif") 1x,
+      url("main-Dxf-bem1.webp") 2x
+    );
+  }
+}
+
+@media (max-height: 1200px) {
+  .hero-section::before, .hero-section::after {
+    background-image: image-set(
+      url("images/hero-1144.avif") type("image/avif") 1x,
+      url("images/hero-1675.avif") type("image/avif") 1.5x,
+      url("main-Dxf-bem1.webp") 2x
+    );
+  }
+}
+
+@media (max-height: 920px) {
+  .hero-section::before, .hero-section::after {
+    background-image: image-set(
+      url("images/hero-1144.avif") type("image/avif") 1x,
+      url("images/hero-1675.avif") type("image/avif") 2x,
+      url("main-Dxf-bem1.webp") 3x
+    );
+  }
+}
+
+@media (max-height: 480px) {
+  .hero-section::before, .hero-section::after {
+    background-image: image-set(
+      url("images/hero-1144.avif") type("image/avif") 2x,
+      url("images/hero-1675.avif") type("image/avif") 3x,
+      url("main-Dxf-bem1.webp") 4x
+    );
+  }
+}
+
+/* Only use the centered portrait crop when its width (75% of the hero's
+   minimum height) covers the viewport. Never stretch or zoom the artwork. */
+@media (max-width: calc(75svh - 68px)) and (max-height: 1060px) {
+  .hero-section::after {
+    background-image: image-set(
+      url("images/portrait-960.avif") type("image/avif") 1x,
+      url("images/portrait-1642.avif") type("image/avif") 2x,
+      url("images/portrait-2192.avif") type("image/avif") 3x,
+      url("main-Dxf-bem1.webp") 4x
+    );
+  }
+}
+
+.hero-container {
+  width: 100%;
+  padding: 0 20px 0 15vw;
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+}
+
+.hero-left {
+  text-align: left;
+  width: 60%;
+  max-width: 630px;
+  margin-right: auto;
+}
+
+.hero-title {
+  font-size: clamp(40px, 5vw, 96px);
+  font-weight: 700;
+  color: var(--logo-color);
+  margin-bottom: 28px;
+  line-height: 1.2;
+}
+
+.hero-title ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+.hero-title rt,
+.hero-title small {
+  color: #b44149;
+  font-weight: 500;
+}
+
+.hero-title rt { font-size: max(12px, 0.4em); }
+
+.hero-title small {
+  display: block;
+  margin-top: 0.25em;
+  font-size: clamp(15px, 0.36em, 26px);
+}
+
+.hero-subtitle {
+  font-size: clamp(20px, 2.5vw, 48px);
+  color: #666;
+  margin-bottom: 24px;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.hero-welcome {
+  font-size: clamp(16px, 1.75vw, 28px);
+  color: #5cb3e8;
+  margin-bottom: 56px;
+  font-style: italic;
+  text-wrap: balance;
+}
+
+.cta-button {
+  display: inline-block;
+  vertical-align: top;
+  text-decoration: none;
+  text-align: center;
+  text-wrap: balance;
+  line-height: normal;
+  max-width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #5cb3e8;
+  color: #fff;
+  padding: clamp(18px, 2vw, 28px) clamp(32px, 3.5vw, 56px);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 700;
+  border-radius: 50px;
+  box-shadow: 0 8px 20px #5cb3e84d;
+  transition: transform .3s, box-shadow .3s, background-color .3s;
+}
+
+.cta-button::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 30%), transparent);
+  transition: left .5s;
+}
+
+.cta-button:hover::before { left: 100%; }
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px #5cb3e866;
+  background: #4a9fd1;
+}
+
+/* Social links and footer */
+.social-section { padding: 80px 0; background: var(--near-white); }
+.section-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.section-title {
+  position: relative;
+  font-size: 36px;
+  text-align: center;
+  margin-bottom: 60px;
+  color: var(--logo-color);
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: var(--character-blue);
+  border-radius: 2px;
+}
+
+.social-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-content: center;
+  gap: 30px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.social-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: var(--near-white);
+  color: var(--text-dark);
+  text-decoration: none;
+  padding: 20px 30px;
+  border-radius: 60px;
+  font-size: 18px;
+  font-weight: 700;
+  transition: transform .3s, box-shadow .3s, background-color .3s, color .3s;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .1);
+  min-width: 160px;
+}
+
+.social-button:hover {
+  background: var(--character-blue);
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px #698dc94d;
+}
+
+.social-icon { width: 36px; height: 36px; }
+.footer { background: var(--text-dark); color: var(--near-white); padding: 30px 0; text-align: center; }
+.footer-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+@media (min-width: 1440px) {
+  .hero-section::before { background-position: right 8vw center; }
+  .hero-section::after { background-position: right -8vw center; }
+  .section-container { max-width: 1600px; }
+  .section-title { font-size: 48px; }
+}
+
+@media (min-width: 769px) and (max-width: 900px) {
+  .social-links { gap: 16px; }
+  .social-button { padding-inline: 14px; }
+}
+
+@media (max-width: 768px) {
+  .hero-container { flex-direction: column; text-align: center; }
+  .hero-left {
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+    border: 1px solid rgb(255 255 255 / 20%);
+  }
+  .hero-title { font-size: 34px; }
+  .hero-subtitle { font-size: 20px; }
+  .hero-welcome { font-size: 14px; }
+  .cta-button { padding: 14px 28px; font-size: 16px; }
+  .social-links { grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 400px; }
+  .social-button { padding: 18px 25px; font-size: 17px; min-width: 150px; }
+  .footer { padding: 10px 0; }
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: 28px; }
+  .hero-subtitle { font-size: 18px; }
+  .hero-welcome { font-size: 12px; }
+  .cta-button { padding: 12px 24px; font-size: 14px; }
+  .section-title { font-size: 28px; }
+  .social-links { grid-template-columns: 1fr; gap: 15px; max-width: 280px; }
+  .social-button { padding: 15px 20px; font-size: 16px; min-width: 200px; }
+}
+
+/* Leave room for the longer English lines on near-square landscape screens. */
+@media (min-width: 769px) and (6/5 < aspect-ratio <= 3/2) {
+  #home .hero-container {
+    padding-left: 10vw;
+  }
+
+  #home::after {
+    background-size: auto min(100%, 68vw);
+    background-position: right -15vw bottom;
+  }
+}
+
+/* The illustration scales with height. Keep the copy below the face
+   on tall screens even when the viewport is wider than a phone. */
+@media (max-width: 768px), (max-aspect-ratio: 6/5) {
+  #home {
+    min-height: calc(100svh - 90px);
+  }
+
+  #home::before {
+    display: none;
+  }
+
+  #home::after {
+    background-attachment: scroll;
+    background-position: center top;
+    transform: none;
+  }
+
+  #home .hero-container {
+    padding-inline: 20px;
+  }
+
+  #home .hero-left {
+    width: 100%;
+    max-width: 640px;
+    margin: 45vh auto 0;
+    margin-top: max(45svh, 230px);
+    padding: clamp(12px, 3vw, 24px) 12px;
+    text-align: center;
+    background: rgb(255 255 255 / 92%);
+    border-radius: 25px;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 10%);
+  }
+
+  #home .hero-title {
+    margin-bottom: clamp(8px, 1.5vw, 16px);
+  }
+
+  #home .hero-subtitle {
+    margin-bottom: 8px;
+  }
+
+  #home .hero-welcome {
+    margin-bottom: clamp(16px, 3vw, 28px);
+  }
+}
+
+/* Landscape phones have room for two columns but little vertical space. */
+@media (min-width: 480px) and (max-width: 768px) and (min-aspect-ratio: 6/5) {
+  #home::after {
+    background-size: auto min(100%, 52vw);
+    background-position: right -9vw bottom;
+  }
+
+  #home .hero-container {
+    align-items: flex-start;
+    padding-block: 8px;
+  }
+
+  #home .hero-left {
+    margin: 0;
+    width: max(54%, 248px);
+    padding: 10px 8px;
+  }
+}
+
+/* Make space for the pronunciation between the fixed header and the button. */
+@media (min-width: 769px) and (max-height: 480px) {
+  #home:is(:lang(ja), :lang(en)) .hero-container {
+    padding-block: 12px;
+  }
+
+  #home:is(:lang(ja), :lang(en)) .hero-welcome {
+    margin-bottom: 20px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 768px) and (max-height: 350px) {
+  #home:is(:lang(ja), :lang(en)) .cta-button {
+    font-size: 14px;
+    padding: 12px 16px;
+  }
+}
