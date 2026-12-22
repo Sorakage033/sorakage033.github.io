@@ -1,3 +1,5 @@
+import { createPicker } from "./picker.js?v=1";
+
 const preferenceKey = "sorakage.language";
 
 const messages = {
@@ -98,93 +100,23 @@ function readPreference() {
   return "auto";
 }
 
-function addLanguagePicker(container, onSelect) {
-  const picker = document.createElement("div");
-  picker.className = "language-picker";
-  picker.innerHTML = `
-    <button class="language-trigger" type="button" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false">
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9.5" />
-        <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
-        <path d="M2.5 12h19" />
-      </svg>
-      <span class="language-name"></span>
-      <span class="language-short"></span>
-    </button>
-    <div class="language-menu" id="language-menu" role="menu" hidden>
-      <button type="button" role="menuitemradio" tabindex="-1" value="auto">
-        <span class="language-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-        </span>
-        <span class="language-auto"></span>
-      </button>
-      <div class="language-divider" role="separator"></div>
-      ${Object.entries(messages).map(([code, copy]) => `
-        <button type="button" role="menuitemradio" tabindex="-1" value="${code}" lang="${code}">
-          <span class="language-badge" aria-hidden="true">${copy.shortName}</span>
-          ${copy.name}
-        </button>`).join("")}
-    </div>
-  `;
-  container.append(picker);
-  const trigger = picker.querySelector(".language-trigger");
-  const menu = picker.querySelector(".language-menu");
-  const items = [...menu.querySelectorAll("button")];
-
-  function open(item = menu.querySelector('[aria-checked="true"]')) {
-    menu.hidden = false;
-    trigger.setAttribute("aria-expanded", "true");
-    item.focus();
-  }
-
-  function close(restoreFocus = false) {
-    menu.hidden = true;
-    trigger.setAttribute("aria-expanded", "false");
-    if (restoreFocus) trigger.focus({ preventScroll: true });
-  }
-
-  trigger.addEventListener("click", () => menu.hidden ? open() : close());
-  for (const item of items) {
-    item.addEventListener("click", () => {
-      onSelect(item.value);
-      close(true);
-    });
-  }
-
-  picker.addEventListener("keydown", event => {
-    const { key } = event;
-    if (key === "ArrowDown" || key === "ArrowUp") {
-      const index = items.indexOf(event.target);
-      const step = key === "ArrowDown" ? 1 : -1;
-      if (index === -1) open(step === 1 ? items[0] : items.at(-1));
-      else items[(index + step + items.length) % items.length].focus();
-    } else if (menu.hidden) {
-      return;
-    } else if (key === "Home" || key === "End") {
-      items.at(key === "Home" ? 0 : -1).focus();
-    } else if (key === "Escape" || key === "Tab") {
-      close(true);
-      if (key === "Tab") return; // Let the browser continue past the trigger.
-    } else {
-      return;
-    }
-    event.preventDefault();
+function addLanguagePicker(container, onChange) {
+  const root = document.createElement("div");
+  root.id = "language";
+  container.append(root);
+  const picker = createPicker(root, {
+    symbol: "M2.5 12h19M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19M12 2.5a4.2 9.5 0 1 0 0 19 4.2 9.5 0 1 0 0-19",
+    onChange,
   });
-
-  function dismissOutside(event) {
-    if (!menu.hidden && !picker.contains(event.target)) close();
-  }
-  document.addEventListener("pointerdown", dismissOutside);
-  document.addEventListener("focusin", dismissOutside);
-  window.addEventListener("pagehide", () => close());
-
+  const languages = Object.entries(messages).map(([lang, copy]) => ({
+    value: lang, lang, label: copy.name, badge: copy.shortName,
+  }));
   return (preference, copy) => {
-    picker.querySelector(".language-name").textContent = copy.name;
-    picker.querySelector(".language-short").textContent = copy.shortName;
-    picker.querySelector(".language-auto").textContent = copy.auto;
-    trigger.setAttribute("aria-label", `${copy.language} (${copy.name})`);
-    menu.setAttribute("aria-label", copy.language);
-    for (const item of items) item.setAttribute("aria-checked", item.value === preference);
+    picker.update(copy.language, [
+      { value: "auto", label: copy.auto, divider: true,
+        symbol: "M5 4h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM8 21h8m-4-4v4" },
+      ...languages,
+    ], preference, copy);
   };
 }
 

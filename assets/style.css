@@ -99,13 +99,13 @@ html:lang(ko) {
 
 .nav-links a:hover::after { width: 100%; }
 
-.language-picker {
-  position: relative;
+.picker {
   display: flex;
+  min-width: 0;
   color: #3c6099;
 }
 
-.language-picker :where(button) {
+.picker :where(button) {
   font: inherit;
   color: inherit;
   border: 0;
@@ -113,7 +113,8 @@ html:lang(ko) {
   -webkit-tap-highlight-color: transparent;
 }
 
-.language-picker svg {
+.picker svg {
+  flex: none;
   width: 18px;
   height: 18px;
   fill: none;
@@ -123,7 +124,7 @@ html:lang(ko) {
   stroke-linejoin: round;
 }
 
-.language-trigger {
+.picker-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,8 +141,9 @@ html:lang(ko) {
   transition: background-color .18s, border-color .18s;
 }
 
-.language-trigger::after {
+.picker-trigger::after {
   content: "";
+  flex: none;
   width: 6px;
   height: 6px;
   margin: -3px 1px 0 2px;
@@ -151,45 +153,60 @@ html:lang(ko) {
   transition: transform .18s;
 }
 
-.language-trigger[aria-expanded="true"]::after {
+.picker-trigger[aria-expanded="true"]::after {
   transform: translateY(3px) rotate(225deg);
 }
 
-.language-trigger:is(:hover, [aria-expanded="true"]) {
+.picker-trigger:is(:hover, [aria-expanded="true"]) {
   background: #e9f1fd;
   border-color: #b6ccef;
 }
 
-.language-picker button:focus-visible {
+.picker button:focus-visible {
   outline: 2px solid #3c6099;
   outline-offset: 2px;
 }
 
-.language-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
+.picker-menu {
+  position: fixed;
+  z-index: 950;
   width: max-content;
   min-width: min(208px, 92vw);
-  max-width: 92vw;
-  max-height: calc(100vh - var(--header-height) - 14px);
-  max-height: calc(100dvh - var(--header-height) - 14px);
+  max-width: min(330px, 92vw);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bed0e9 transparent;
   padding: 7px;
   border-radius: 19px;
   border: 1px solid #dfe8f5;
   background: #fff;
   box-shadow: 0 12px 32px #203f701a, 0 3px 8px #203f700a;
-  transform-origin: top right;
-  animation: language-in .16s ease-out;
+  --lift: -5px;
+  transform-origin: var(--origin) top;
+  transform: translateY(var(--lift)) scale(.98);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .14s ease-in, transform .14s ease-in, visibility 0s .14s;
 }
 
-@keyframes language-in {
-  from { transform: translateY(-5px) scale(.98); opacity: 0; }
+.picker-menu.above {
+  --lift: 5px;
+  transform-origin: var(--origin) bottom;
 }
 
-.language-menu button {
+:where(.picker-trigger[aria-expanded="true"]) + .picker-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-duration: .16s, .16s, 0s;
+  transition-timing-function: ease-out;
+  transition-delay: 0s;
+}
+
+.picker-menu button {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -203,10 +220,11 @@ html:lang(ko) {
   font-weight: 500;
   line-height: 1.4;
   text-align: left;
+  overflow-wrap: anywhere;
   transition: background-color .14s, color .14s;
 }
 
-.language-badge {
+.picker-badge {
   display: grid;
   place-items: center;
   flex: 0 0 27px;
@@ -218,13 +236,13 @@ html:lang(ko) {
   background: #f1f5fb;
 }
 
-.language-divider {
+.picker-divider {
   height: 1px;
   margin: 5px 10px;
   background: #e7edf6;
 }
 
-.language-menu button::after {
+.picker-menu button::after {
   content: "";
   visibility: hidden;
   box-sizing: border-box;
@@ -237,33 +255,32 @@ html:lang(ko) {
 }
 
 @media (hover: hover) {
-  .language-menu button:hover { background: #f4f7fc; }
+  .picker-menu button:hover { background: #f4f7fc; }
 }
 
-.language-menu button[aria-checked="true"] {
+.picker-menu button[aria-checked="true"] {
   background: #eaf2ff;
   color: #315d9d;
   font-weight: 600;
 }
 
-.language-menu [aria-checked="true"] .language-badge {
+.picker-menu [aria-checked="true"] .picker-badge {
   background: #5279b6;
   color: white;
 }
 
-.language-menu [aria-checked="true"]::after { visibility: visible; }
-.language-menu button:focus-visible { outline-offset: -2px; }
+.picker-menu [aria-checked="true"]::after { visibility: visible; }
+.picker-menu button:focus-visible { outline-offset: -2px; }
 
 @media (max-height: 340px) {
-  .language-menu button { min-height: 40px; }
+  .picker-menu button { min-height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .language-menu { animation: none; }
-  .language-picker button, .language-trigger::after { transition: none; }
+  .picker .picker-menu, .picker button, .picker-trigger::after { transition: none; }
 }
 
-.language-short {
+.picker-short {
   display: none;
 }
 
@@ -277,7 +294,7 @@ html:lang(ko) {
   .nav-logo-img { height: 60px; }
   .nav-links { gap: 40px; }
   .nav-links a { font-size: 20px; }
-  .language-trigger { font-size: 17px; height: 44px; }
+  .picker-trigger { font-size: 17px; height: 44px; }
 }
 
 @media (max-width: 768px) {
@@ -296,7 +313,7 @@ html:lang(ko) {
   }
 
   .nav-links a,
-  .language-trigger {
+  .picker-trigger {
     height: 44px;
   }
 }
@@ -316,29 +333,29 @@ html:lang(ko) {
     font-size: clamp(12px, 3.5vw, 15px);
   }
 
-  .language-trigger {
+  #language .picker-trigger {
     min-width: 72px;
     gap: 5px;
     padding-inline: 8px;
   }
 
-  .language-name {
+  #language .picker-label {
     display: none;
   }
 
-  .language-short {
+  #language .picker-short {
     display: inline;
   }
 }
 
 @media (max-width: 400px) {
-  .language-trigger {
+  #language .picker-trigger {
     min-width: 44px;
     padding: 0;
   }
 
-  .language-short,
-  .language-trigger::after {
+  #language .picker-short,
+  #language .picker-trigger::after {
     display: none;
   }
 }

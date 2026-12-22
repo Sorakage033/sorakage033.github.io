@@ -1,4 +1,5 @@
-import { initLanguage } from "/assets/language.js?v=7";
+import { initLanguage } from "/assets/language.js?v=8";
+import { createPicker } from "/assets/picker.js?v=1";
 import { artworkTags } from "/assets/tags.js";
 
 const copy = {
@@ -53,7 +54,24 @@ const $ = selector => document.querySelector(selector);
 const usageNote = $(".usage-note");
 const viewer = $("#viewer"), stage = $("#stage"), large = $("#large");
 const reveal = $("#reveal"), preview = $("#reveal img");
-const artist = $("#artist"), year = $("#year"), sort = $("#sort");
+const artist = createPicker($("#artist"), {
+  symbol: "M9 12 18.5 3a1.8 1.8 0 0 1 2.5 2.5L12 15M3 21c2-1 1-4 3-6a3.5 3.5 0 1 1 5 5c-2 2-5 2-8 1Z",
+  align: "left",
+  onChange: renderGrid,
+});
+const year = createPicker($("#year"), {
+  symbol: "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4",
+  align: "center",
+  onChange: renderGrid,
+});
+const sort = createPicker($("#sort"), {
+  symbol: "M7 20V4M3 8l4-4 4 4m6-4v16m-4-4 4 4 4-4",
+  value: "random",
+  onChange: mode => {
+    ordered = orderWorks(works, mode);
+    renderGrid();
+  },
+});
 const randomFirstId = "a1c23070088ab89a"; // こめりな · 空影常服
 let lang, text, works, ordered, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
@@ -164,13 +182,6 @@ function renderGrid() {
   $("#grid").replaceChildren(...filtered.map(card));
 }
 
-function options(select, values, label) {
-  const selected = select.value;
-  select.replaceChildren(new Option(label, ""), ...values.map(v => new Option(v, v)));
-  select.value = selected;
-  select.hidden = !values.length;
-}
-
 function render(language) {
   lang = language;
   text = copy[lang];
@@ -183,7 +194,7 @@ function render(language) {
   $('meta[name="description"]').content = text.intro;
   $("#dismiss-usage").setAttribute("aria-label", text.close);
   for (const node of document.querySelectorAll("[data-copy]")) node.textContent = text[node.dataset.copy];
-  for (const id of ["artist", "year", "sort", "prev", "next", "close", "zoom"]) {
+  for (const id of ["prev", "next", "close", "zoom"]) {
     $("#" + id).setAttribute("aria-label", text[id]);
     $("#" + id).title = text[id];
   }
@@ -202,17 +213,29 @@ function render(language) {
     return button;
   }));
   const values = field => [...new Set(works.map(field).filter(Boolean))].sort();
-  options(artist, values(i => i.artist), text.artist);
-  options(year, values(i => i.date.slice(0, 4)).reverse(), text.year);
+  const artists = values(i => i.artist);
+  const years = values(i => i.date.slice(0, 4)).reverse();
+  $("#artist").hidden = !artists.length;
+  $("#year").hidden = !years.length;
+  artist.update(text.artist, [
+    { value: "", label: text.artist, divider: true },
+    ...artists.map(name => ({
+      value: name, label: name, badge: [...name.replace(/^米画师@/, "")][0],
+    })),
+  ]);
+  year.update(text.year, [
+    { value: "", label: text.year, divider: true },
+    ...years.map(value => ({ value, label: value })),
+  ]);
+  sort.update(text.sort, [
+    { value: "random", label: text.random, symbol: "M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.4-1.3 5-3.5M14 9c1.2-2 2.6-3 4-3h3m-3-3 3 3-3 3" },
+    { value: "desc", label: text.latest, symbol: "M3 5h10M3 11h7M3 17h4M17 5v14m-4-4 4 4 4-4" },
+    { value: "asc", label: text.oldest, symbol: "M3 5h4M3 11h7M3 17h10M17 19V5m-4 4 4-4 4 4" },
+  ]);
   renderGrid();
   if (viewer.open) open(active, reveal.hidden);
 }
 
-$("#filters").onchange = event => {
-  if (event.target === sort) ordered = orderWorks(works, sort.value);
-  renderGrid();
-};
-$("#filters").onsubmit = event => event.preventDefault();
 $("#reset").onclick = () => {
   category = "all";
   artist.value = year.value = "";

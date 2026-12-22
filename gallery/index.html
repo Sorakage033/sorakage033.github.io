@@ -8,9 +8,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>约稿画廊 · 空影</title>
   <meta name="description" content="每位画师笔下的空影，都有一点不一样">
-  <link rel="stylesheet" href="/assets/style.css?v=3">
-  <link rel="stylesheet" href="gallery.css?v=7">
-  <script type="module" src="gallery.js?v=14"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=4">
+  <link rel="stylesheet" href="gallery.css?v=8">
+  <link rel="modulepreload" href="/assets/picker.js?v=1">
+  <script type="module" src="gallery.js?v=15"></script>
 </head>
 <body>
 <div id="app">
@@ -66,18 +67,14 @@
       </div>
     </header>
     <section id="collection" hidden>
-      <form id="filters">
+      <div id="filters">
         <div id="categories"></div>
         <div class="selectors">
-          <select id="artist"></select>
-          <select id="year"></select>
-          <select id="sort" autocomplete="off">
-            <option value="random" data-copy="random" selected>随机</option>
-            <option value="desc" data-copy="latest"></option>
-            <option value="asc" data-copy="oldest"></option>
-          </select>
+          <div id="artist"></div>
+          <div id="year"></div>
+          <div id="sort"></div>
         </div>
-      </form>
+      </div>
       <div id="results" role="status"></div>
       <div id="grid"></div>
       <button id="reset" data-copy="reset" hidden></button>

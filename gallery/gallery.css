@@ -13,8 +13,8 @@ body { color: var(--ink); background: #fffbf9; }
   background: radial-gradient(ellipse at 80% 0, #fce5e51f 20%, transparent 55%),
               linear-gradient(165deg, white, #fff7f4 80%);
 }
-button, select { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
-button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #698dc9; outline-offset: 3px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid #698dc9; outline-offset: 3px; }
 svg { display: block; }
 button svg, .back svg {
   width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8;
@@ -102,13 +102,20 @@ footer { padding: 30px 6%; text-align: center; color: var(--muted); font-size: 1
 
 #filters, #categories, .selectors { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 #filters { justify-content: space-between; gap: 16px; border-block: 1px solid var(--line); padding: 18px 0; }
-#filters :is(button, select), #reset {
+#categories button, #reset {
   border-radius: 22px; padding: 8px 18px; font-size: 15px; min-height: 42px;
   background: #fff; border: 1px solid #e5d9da; max-width: 100%;
 }
-#filters button[aria-pressed="true"], #reset { color: white; background: var(--rose); border-color: var(--rose); }
-#filters button:hover, #filters select:hover { border-color: var(--rose); }
-#filters select { padding-inline: 10px; color: var(--blue); max-width: min(200px, 75vw); }
+#categories button[aria-pressed="true"], #reset { color: white; background: var(--rose); border-color: var(--rose); }
+#categories button:hover { border-color: var(--rose); }
+.selectors .picker-trigger { width: 100%; min-width: 0; height: 44px; padding-inline: 10px; }
+.selectors .picker-label { overflow: hidden; text-overflow: ellipsis; }
+#artist .picker-menu { min-width: min(232px, 92vw); }
+@media (min-width: 741px) {
+  #artist { width: 196px; }
+  #year { width: 154px; }
+  #sort { width: 166px; }
+}
 #results { margin: 22px 0; color: var(--muted); font-size: 14px; }
 #grid {
   --spacing: clamp(12px, 1.6vw, 24px);
@@ -197,7 +204,7 @@ body:has(#viewer[open]) { overflow: hidden; }
   .intro { padding: 28px 0 20px; }
   #filters { gap: 10px; padding: 12px 0; }
   .selectors { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  #filters .selectors select { width: 100%; max-width: none; padding-inline: 5px; font-size: 13px; }
+  .selectors .picker-trigger { padding-inline: 6px; gap: 5px; font-size: clamp(12px, 3.5vw, 14px); }
   #results { margin: 14px 0; }
   .empty .intro { grid-template-columns: 1fr; gap: 36px; text-align: center; padding: 42px 0 16px; }
   .empty .eyebrow { justify-content: center; }
@@ -209,9 +216,16 @@ body:has(#viewer[open]) { overflow: hidden; }
   .usage-note { top: 82px; width: 91%; min-height: 108px; padding: 13px 14px 12px; gap: 10px 8px; }
   #notice { font-size: 14px; }
   .piece button, .piece img { border-radius: 10px; }
-  #filters :is(button, select) { padding: 6px 12px; font-size: 14px; }
+  #categories button { padding: 6px 12px; font-size: 14px; }
   .caption { padding-block: 12px; }
   #name { font-size: 17px; }
+}
+@media (max-width: 490px) {
+  .selectors .picker-trigger svg { display: none; }
+}
+@media (max-width: 359px) {
+  .selectors .picker-trigger { padding-inline: 2px; gap: 3px; }
+  .selectors .picker-trigger::after { margin-inline: 0; }
 }
 @media (min-width: 560px) and (max-width: 740px) {
   .usage-note {
