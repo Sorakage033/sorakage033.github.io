@@ -10,6 +10,7 @@ const messages = {
     links: "社交链接",
     language: "网站语言",
     auto: "跟随浏览器",
+    name: "简体中文",
     shortName: "中",
     logoAlt: "SORA KAGE",
     introHtml: "我是空影",
@@ -28,6 +29,7 @@ const messages = {
     links: "リンク",
     language: "表示言語",
     auto: "ブラウザの言語に合わせる",
+    name: "日本語",
     shortName: "日",
     logoAlt: "空影（こいん）",
     introHtml: "<ruby>空影<rp>（</rp><rt>こいん</rt><rp>）</rp></ruby>です",
@@ -46,6 +48,7 @@ const messages = {
     links: "Links",
     language: "Language",
     auto: "Use browser language",
+    name: "English",
     shortName: "EN",
     logoAlt: "Sorakage",
     introHtml: "I’m Sorakage <small>(pronounced Koin)</small>",
@@ -64,6 +67,7 @@ const messages = {
     links: "SNS",
     language: "언어 선택",
     auto: "브라우저 언어 사용",
+    name: "한국어",
     shortName: "한",
     logoAlt: "空影(코인)",
     introHtml: "<ruby>空影<rp>(</rp><rt>코인</rt><rp>)</rp></ruby>이에요",
@@ -94,51 +98,118 @@ function readPreference() {
   return "auto";
 }
 
+function addLanguagePicker(container, onSelect) {
+  const picker = document.createElement("div");
+  picker.className = "language-picker";
+  picker.innerHTML = `
+    <button class="language-trigger" type="button" aria-haspopup="menu" aria-controls="language-menu" aria-expanded="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+        <path d="M2.5 12h19" />
+      </svg>
+      <span class="language-name"></span>
+      <span class="language-short"></span>
+    </button>
+    <div class="language-menu" id="language-menu" role="menu" hidden>
+      <button type="button" role="menuitemradio" tabindex="-1" value="auto">
+        <span class="language-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        </span>
+        <span class="language-auto"></span>
+      </button>
+      <div class="language-divider" role="separator"></div>
+      ${Object.entries(messages).map(([code, copy]) => `
+        <button type="button" role="menuitemradio" tabindex="-1" value="${code}" lang="${code}">
+          <span class="language-badge" aria-hidden="true">${copy.shortName}</span>
+          ${copy.name}
+        </button>`).join("")}
+    </div>
+  `;
+  container.append(picker);
+  const trigger = picker.querySelector(".language-trigger");
+  const menu = picker.querySelector(".language-menu");
+  const items = [...menu.querySelectorAll("button")];
+
+  function open(item = menu.querySelector('[aria-checked="true"]')) {
+    menu.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    item.focus();
+  }
+
+  function close(restoreFocus = false) {
+    menu.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+
+  trigger.addEventListener("click", () => menu.hidden ? open() : close());
+  for (const item of items) {
+    item.addEventListener("click", () => {
+      onSelect(item.value);
+      close(true);
+    });
+  }
+
+  picker.addEventListener("keydown", event => {
+    const { key } = event;
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      const index = items.indexOf(event.target);
+      const step = key === "ArrowDown" ? 1 : -1;
+      if (index === -1) open(step === 1 ? items[0] : items.at(-1));
+      else items[(index + step + items.length) % items.length].focus();
+    } else if (menu.hidden) {
+      return;
+    } else if (key === "Home" || key === "End") {
+      items.at(key === "Home" ? 0 : -1).focus();
+    } else if (key === "Escape" || key === "Tab") {
+      close(true);
+      if (key === "Tab") return; // Let the browser continue past the trigger.
+    } else {
+      return;
+    }
+    event.preventDefault();
+  });
+
+  function dismissOutside(event) {
+    if (!menu.hidden && !picker.contains(event.target)) close();
+  }
+  document.addEventListener("pointerdown", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
+  window.addEventListener("pagehide", () => close());
+
+  return (preference, copy) => {
+    picker.querySelector(".language-name").textContent = copy.name;
+    picker.querySelector(".language-short").textContent = copy.shortName;
+    picker.querySelector(".language-auto").textContent = copy.auto;
+    trigger.setAttribute("aria-label", `${copy.language} (${copy.name})`);
+    menu.setAttribute("aria-label", copy.language);
+    for (const item of items) item.setAttribute("aria-checked", item.value === preference);
+  };
+}
+
 export function initLanguage(renderGallery) {
   const nav = document.querySelector(".navbar");
   const home = nav.querySelector('[href$="#home"]');
   const social = nav.querySelector('[href$="#social"]');
   const gallery = nav.querySelector('[href="/gallery/"]');
-  const picker = document.createElement("template");
-  picker.innerHTML = `
-  <label class="language-picker">
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-      <circle cx="12" cy="12" r="9.5" />
-      <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
-      <path d="M2.5 12h19" />
-    </svg>
-    <span class="language-name" aria-hidden="true"></span>
-    <span class="language-short" aria-hidden="true"></span>
-    <select aria-label="网站语言">
-      <option value="auto">跟随浏览器</option>
-      <option value="zh-CN" lang="zh-CN">简体中文</option>
-      <option value="ja" lang="ja">日本語</option>
-      <option value="en" lang="en">English</option>
-      <option value="ko" lang="ko">한국어</option>
-    </select>
-  </label>
-  `;
-  const select = picker.content.querySelector("select");
-  nav.querySelector(".nav-links").append(picker.content);
+  const updatePicker = addLanguagePicker(nav.querySelector(".nav-links"), choose);
   const year = new Date().getFullYear();
+  let preference = readPreference();
 
-  function render(preference) {
+  function render(value) {
+    preference = value;
     const language = preference === "auto"
       ? browserLanguage(navigator.languages?.length ? navigator.languages : [navigator.language || "en"])
       : preference;
     const copy = messages[language];
-    const name = select.querySelector(`[value="${language}"]`).textContent;
 
     document.documentElement.lang = language;
     nav.setAttribute("aria-label", copy.navigation);
     home.textContent = copy.home;
     social.textContent = copy.links;
     gallery.textContent = copy.gallery;
-    nav.querySelector(".language-name").textContent = name;
-    nav.querySelector(".language-short").textContent = copy.shortName;
-    select.setAttribute("aria-label", `${copy.language} (${name})`);
-    select.querySelector('[value="auto"]').textContent = copy.auto;
-    select.value = preference;
+    updatePicker(preference, copy);
     if (renderGallery) return renderGallery(language);
 
     document.title = copy.title;
@@ -153,18 +224,18 @@ export function initLanguage(renderGallery) {
     document.querySelector(".footer-container p").textContent = `© ${year} ${owner} · ${copy.rights}`;
   }
 
-  select.addEventListener("change", () => {
-    render(select.value);
+  function choose(value) {
+    render(value);
     try {
-      if (select.value === "auto") localStorage.removeItem(preferenceKey);
-      else localStorage.setItem(preferenceKey, select.value);
+      if (value === "auto") localStorage.removeItem(preferenceKey);
+      else localStorage.setItem(preferenceKey, value);
     } catch {
       // The manual choice still applies to the current page.
     }
-  });
+  }
 
   window.addEventListener("languagechange", () => {
-    if (select.value === "auto") render("auto");
+    if (preference === "auto") render("auto");
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) render(readPreference());
@@ -172,5 +243,5 @@ export function initLanguage(renderGallery) {
   window.addEventListener("storage", (event) => {
     if (event.key === preferenceKey || event.key === null) render(readPreference());
   });
-  render(readPreference());
+  render(preference);
 }
