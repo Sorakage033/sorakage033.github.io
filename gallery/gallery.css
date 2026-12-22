@@ -110,7 +110,7 @@ footer { padding: 30px 6%; text-align: center; color: var(--muted); font-size: 1
 #categories button:hover { border-color: var(--rose); }
 .selectors .picker-trigger { width: 100%; min-width: 0; height: 44px; padding-inline: 10px; }
 .selectors .picker-label { overflow: hidden; text-overflow: ellipsis; }
-#artist .picker-menu { min-width: min(232px, 92vw); }
+#artist-menu button { padding-inline: 14px; }
 @media (min-width: 741px) {
   #artist { width: 196px; }
   #year { width: 154px; }

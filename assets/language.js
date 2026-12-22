@@ -1,4 +1,4 @@
-import { createPicker } from "./picker.js?v=1";
+import { createPicker } from "./picker.js?v=2";
 
 const preferenceKey = "sorakage.language";
 

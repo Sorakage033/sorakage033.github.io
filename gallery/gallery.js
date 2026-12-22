@@ -1,5 +1,5 @@
-import { initLanguage } from "/assets/language.js?v=8";
-import { createPicker } from "/assets/picker.js?v=1";
+import { initLanguage } from "/assets/language.js?v=9";
+import { createPicker } from "/assets/picker.js?v=2";
 import { artworkTags } from "/assets/tags.js";
 
 const copy = {
@@ -57,6 +57,7 @@ const reveal = $("#reveal"), preview = $("#reveal img");
 const artist = createPicker($("#artist"), {
   symbol: "M9 12 18.5 3a1.8 1.8 0 0 1 2.5 2.5L12 15M3 21c2-1 1-4 3-6a3.5 3.5 0 1 1 5 5c-2 2-5 2-8 1Z",
   align: "left",
+  showBadges: false,
   onChange: renderGrid,
 });
 const year = createPicker($("#year"), {
@@ -219,9 +220,7 @@ function render(language) {
   $("#year").hidden = !years.length;
   artist.update(text.artist, [
     { value: "", label: text.artist, divider: true },
-    ...artists.map(name => ({
-      value: name, label: name, badge: [...name.replace(/^米画师@/, "")][0],
-    })),
+    ...artists.map(value => ({ value, label: value })),
   ]);
   year.update(text.year, [
     { value: "", label: text.year, divider: true },

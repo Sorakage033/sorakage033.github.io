@@ -12,7 +12,7 @@ function icon(path) {
   return svg;
 }
 
-export function createPicker(root, { symbol, align = "right", value = "", onChange }) {
+export function createPicker(root, { symbol, align = "right", value = "", showBadges = true, onChange }) {
   root.classList.add("picker");
   root.innerHTML = `
     <button class="picker-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
@@ -137,13 +137,16 @@ export function createPicker(root, { symbol, align = "right", value = "", onChan
       item.setAttribute("role", "menuitemradio");
       item.value = choice.value;
       if (choice.lang) item.lang = choice.lang;
-      const badge = document.createElement("span");
-      badge.className = "picker-badge";
-      badge.setAttribute("aria-hidden", "true");
-      badge.append(choice.badge ?? icon(choice.symbol ?? symbol));
+      if (showBadges) {
+        const badge = document.createElement("span");
+        badge.className = "picker-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.append(choice.badge ?? icon(choice.symbol ?? symbol));
+        item.append(badge);
+      }
       const text = document.createElement("span");
       text.textContent = choice.label;
-      item.append(badge, text);
+      item.append(text);
       menu.append(item);
       if (choice.divider) {
         const divider = document.createElement("div");
