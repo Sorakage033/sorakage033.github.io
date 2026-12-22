@@ -359,17 +359,17 @@
 
 /* Make space for the pronunciation between the fixed header and the button. */
 @media (min-width: 769px) and (max-height: 480px) {
-  #home:is(:lang(ja), :lang(en)) .hero-container {
+  #home:is(:lang(ja), :lang(en), :lang(ko)) .hero-container {
     padding-block: 12px;
   }
 
-  #home:is(:lang(ja), :lang(en)) .hero-welcome {
+  #home:is(:lang(ja), :lang(en), :lang(ko)) .hero-welcome {
     margin-bottom: 20px;
   }
 }
 
 @media (min-width: 480px) and (max-width: 768px) and (max-height: 350px) {
-  #home:is(:lang(ja), :lang(en)) .cta-button {
+  #home:is(:lang(ja), :lang(en), :lang(ko)) .cta-button {
     font-size: 14px;
     padding: 12px 16px;
   }

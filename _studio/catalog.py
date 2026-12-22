@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "SorakageGallery"
 CATEGORIES = ("illustration", "portrait", "chibi", "design", "other")
 ID = re.compile(r"[a-f0-9]{16}")
-FIELDS = {"title": 100, "ja": 100, "en": 100, "artist": 80, "url": 500,
+FIELDS = {"title": 100, "ja": 100, "en": 100, "ko": 100, "artist": 80, "url": 500,
           "date": 10, "category": 20, "tags": 160}
-DESCRIPTIONS = ("description", "descriptionJa", "descriptionEn")
+DESCRIPTIONS = ("description", "descriptionJa", "descriptionEn", "descriptionKo")
 
 
 def clean(values, *, stored=False):
@@ -28,6 +28,8 @@ def clean(values, *, stored=False):
         result["nsfw"] = values["nsfw"]
     tag_limit = FIELDS["tags"] + (len(", NSFW") if result.get("nsfw") else 0)
     for key, limit in FIELDS.items():
+        if key == "ko" and key not in values:
+            continue  # Older catalogs have no Korean title.
         if key == "tags":
             limit += len(", NSFW")  # An edit may be removing the automatic tag.
         value = values.get(key, "")

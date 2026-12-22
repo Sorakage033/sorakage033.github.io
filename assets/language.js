@@ -55,13 +55,31 @@ const messages = {
     social: "Find me online",
     rights: "All rights reserved",
   },
+  ko: {
+    title: "空影(코인)의 홈페이지",
+    description: "가상 세계에 사는 디지털 여우 空影(코인)이에요! 제 갤러리와 VRChat 프로필, SNS 링크를 한곳에 모아 뒀어요",
+    navigation: "주 메뉴",
+    home: "홈",
+    gallery: "갤러리",
+    links: "SNS",
+    language: "언어 선택",
+    auto: "브라우저 언어 사용",
+    shortName: "한",
+    logoAlt: "空影(코인)",
+    introHtml: "<ruby>空影<rp>(</rp><rt>코인</rt><rp>)</rp></ruby>이에요",
+    tagline: "가상 세계에 사는 디지털 여우",
+    welcome: "놀러 와 줘서 고마워요!",
+    profile: "VRChat 프로필 보기",
+    social: "SNS 링크",
+    rights: "모든 권리 보유",
+  },
 };
 
 export function browserLanguage(languages) {
   for (const tag of languages) {
     const base = tag.toLowerCase().split(/[-_]/, 1)[0];
     if (base === "zh") return "zh-CN";
-    if (base === "ja" || base === "en") return base;
+    if (Object.hasOwn(messages, base)) return base;
   }
   return "en";
 }
@@ -96,6 +114,7 @@ export function initLanguage(renderGallery) {
       <option value="zh-CN" lang="zh-CN">简体中文</option>
       <option value="ja" lang="ja">日本語</option>
       <option value="en" lang="en">English</option>
+      <option value="ko" lang="ko">한국어</option>
     </select>
   </label>
   `;
@@ -130,7 +149,7 @@ export function initLanguage(renderGallery) {
     document.querySelector(".hero-welcome").textContent = copy.welcome;
     document.querySelector(".cta-button").textContent = copy.profile;
     document.querySelector("#social .section-title").textContent = copy.social;
-    const owner = language === "en" ? "Sorakage" : "Sora Kage";
+    const owner = language === "en" || language === "ko" ? copy.logoAlt : "Sora Kage";
     document.querySelector(".footer-container p").textContent = `© ${year} ${owner} · ${copy.rights}`;
   }
 

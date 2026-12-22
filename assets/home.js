@@ -1,4 +1,4 @@
-import { initLanguage } from "./language.js?v=5";
+import { initLanguage } from "./language.js?v=6";
 
 initLanguage();
 

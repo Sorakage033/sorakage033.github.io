@@ -78,17 +78,19 @@
               <input name="title" required maxlength="100" placeholder="填写公开展示的标题">
             </label>
             <details>
-              <summary>日文和英文标题（可选）</summary>
+              <summary>日文、英文和韩文标题（可选）</summary>
               <label>日本語<input name="ja" maxlength="100" placeholder="留空时沿用作品标题"></label>
               <label>English<input name="en" maxlength="100" placeholder="留空时沿用作品标题"></label>
+              <label>한국어<input name="ko" lang="ko" maxlength="100" placeholder="留空时沿用作品标题"></label>
             </details>
             <label>作品简介 <small>可选，每种语言最多 500 字</small>
               <textarea name="description" rows="3" maxlength="500" placeholder="写下这幅画的故事，访客点开大图后可以阅读。"></textarea>
             </label>
             <details>
-              <summary>日文和英文简介（可选）</summary>
+              <summary>日文、英文和韩文简介（可选）</summary>
               <label>日文简介<textarea name="descriptionJa" lang="ja" rows="3" maxlength="500" placeholder="留空时沿用作品简介"></textarea></label>
               <label>英文简介<textarea name="descriptionEn" lang="en" rows="3" maxlength="500" placeholder="留空时沿用作品简介"></textarea></label>
+              <label>韩文简介<textarea name="descriptionKo" lang="ko" rows="3" maxlength="500" placeholder="留空时沿用作品简介"></textarea></label>
             </details>
             <label>画师署名<input name="artist" maxlength="80" placeholder="按画师希望的方式署名"></label>
             <label>画师主页<input name="url" type="url" maxlength="500" placeholder="https://"></label>

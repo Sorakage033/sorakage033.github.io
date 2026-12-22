@@ -7,6 +7,7 @@
     "title": "上班空影2",
     "ja": "お仕事中の空影 2",
     "en": "Sorakage at Work 2",
+    "ko": "근무 중인 코인 2",
     "artist": "もえぷ",
     "url": "https://x.com/MoepuSub76286",
     "date": "2026-10-05",
@@ -14,7 +15,8 @@
     "tags": "空影, Plum",
     "description": "午休的时候还是得来杯咖啡~\n星〇克的味道还不如公司咖啡机呢.jpg",
     "descriptionJa": "お昼休みにはやっぱりコーヒーが欲しくなるよね〜\nス〇バより会社のコーヒーマシンで淹れたほうがおいしい件.jpg",
-    "descriptionEn": "Gotta have my lunchtime coffee~\nThe office coffee machine beats Starb*cks.jpg"
+    "descriptionEn": "Gotta have my lunchtime coffee~\nThe office coffee machine beats Starb*cks.jpg",
+    "descriptionKo": "역시 점심시간엔 커피 한 잔이지~\n스○벅스보다 회사 커피 머신으로 내린 커피가 더 맛있다니.jpg"
   },
   {
     "id": "fce3e7cb2fca217d",
@@ -24,6 +26,7 @@
     "title": "空影战败（可能是）",
     "ja": "空影、敗北（たぶん）",
     "en": "Sorakage, Defeated… Maybe?",
+    "ko": "패배한 코인… 아마도?",
     "artist": "おわさき",
     "url": "https://www.pixiv.net/users/9789646",
     "date": "2026-09-30",
@@ -31,7 +34,8 @@
     "tags": "空影, Plum, NSFW",
     "description": "看起来是NSFW，但是这里不能有NSFW，去画师主页看看吧（",
     "descriptionJa": "NSFWっぽい？ ここには載せられないから、絵師さんのページをのぞいてみてね…",
-    "descriptionEn": "Looks NSFW, right? I can’t show that here, so take a peek at the artist’s page…"
+    "descriptionEn": "Looks NSFW, right? I can’t show that here, so take a peek at the artist’s page…",
+    "descriptionKo": "NSFW 같아 보이죠? 여긴 그런 그림을 올릴 수 없으니 작가님 프로필에 살짝 들러 보세요…"
   },
   {
     "id": "195625507cc151f8",
@@ -41,6 +45,7 @@
     "title": "浴室空影",
     "ja": "シャワールームの空影",
     "en": "Sorakage in the Shower Room",
+    "ko": "샤워실의 코인",
     "artist": "たむすびまどりん",
     "url": "https://skeb.jp/@tamusubi",
     "date": "2026-09-19",
@@ -48,7 +53,8 @@
     "tags": "空影, Plum, NSFW",
     "description": "海边穿泳衣很正常吧~\n海边有浴室很正常吧~\n至于为什么浴室用的是玻璃门，那你别问x",
     "descriptionJa": "海で水着を着るのは普通だよね〜？\n海辺にシャワールームがあるのも普通だよね〜？\nなんでドアがガラスなのかは聞かないでねｗ",
-    "descriptionEn": "Wearing a swimsuit at the beach is normal, right?\nSo is having a shower room at the beach, right?\nJust don’t ask me why the door’s made of glass…"
+    "descriptionEn": "Wearing a swimsuit at the beach is normal, right?\nSo is having a shower room at the beach, right?\nJust don’t ask me why the door’s made of glass…",
+    "descriptionKo": "바닷가에서 수영복 입는 건 당연하죠~\n바닷가에 샤워실이 있는 것도 당연하죠~\n근데 왜 샤워실 문이 유리냐고요? 그건 묻지 마세요 ㅋㅋ"
   },
   {
     "id": "489c67893ced4169",
@@ -58,6 +64,7 @@
     "title": "礼物空影（？",
     "ja": "プレゼントは空影（？）",
     "en": "Sorakage, Gift-Wrapped (?)",
+    "ko": "선물로 포장된 코인(?)",
     "artist": "ラズミルク",
     "url": "https://x.com/RazuMiruku",
     "date": "2026-08-05",
@@ -65,7 +72,8 @@
     "tags": "空影, Plum",
     "description": "只是普通的丝带而已哦！",
     "descriptionJa": "ただのリボンだよ、ほんとだよ！",
-    "descriptionEn": "It’s just an ordinary ribbon, I promise!"
+    "descriptionEn": "It’s just an ordinary ribbon, I promise!",
+    "descriptionKo": "그냥 평범한 리본일 뿐이라니까요!"
   },
   {
     "id": "d36e3d2d235dcd98",
@@ -75,6 +83,7 @@
     "title": "上班空影",
     "ja": "お仕事中の空影",
     "en": "Sorakage at Work",
+    "ko": "근무 중인 코인",
     "artist": "すこんぶ",
     "url": "https://x.com/sukonbu12345678",
     "date": "2026-07-16",
@@ -82,7 +91,8 @@
     "tags": "空影, Plum",
     "description": "上班好累…来杯星〇克！\n（发现并不好喝x）",
     "descriptionJa": "仕事って疲れるなあ… ス〇バにしよ！\n（あれ、あんまりおいしくないぞｗ）",
-    "descriptionEn": "Work’s exhausting… Time for Starb*cks!\n(Wait, this isn’t even that good…)"
+    "descriptionEn": "Work’s exhausting… Time for Starb*cks!\n(Wait, this isn’t even that good…)",
+    "descriptionKo": "일하느라 지쳤으니… 스○벅스 한 잔!\n(근데 마셔 보니 별로네 ㅋㅋ)"
   },
   {
     "id": "e75f23a76fed59c4",
@@ -92,6 +102,7 @@
     "title": "2611电空影",
     "ja": "ビリビリ空影 · 2611",
     "en": "Sorakage Gets Zapped · 2611",
+    "ko": "정전기에 깜짝 놀란 코인 · 2611",
     "artist": "猹尾",
     "url": "https://www.mihuashi.com/profiles/804859",
     "date": "2026-11-22",
@@ -99,7 +110,8 @@
     "tags": "空影, Q版, Plum",
     "description": "天干物燥，注意静电！",
     "descriptionJa": "空気が乾燥してるから、静電気に気をつけてね！",
-    "descriptionEn": "The air’s dry, so watch out for static shocks!"
+    "descriptionEn": "The air’s dry, so watch out for static shocks!",
+    "descriptionKo": "날씨가 건조하니 정전기 조심하세요!"
   },
   {
     "id": "4c8e02b4e8eabf61",
@@ -109,6 +121,7 @@
     "title": "空影组合页",
     "ja": "空影詰め合わせ",
     "en": "A Page Full of Sorakage",
+    "ko": "코인으로 가득한 한 페이지",
     "artist": "寒寒子",
     "url": "https://space.bilibili.com/2256747",
     "date": "2026-11-04",
@@ -116,7 +129,8 @@
     "tags": "空影, Plum",
     "description": "不知道为什么，只有在我值班的时候会爆单……",
     "descriptionJa": "なんで私のシフトのときだけ注文が殺到するんだろう……",
-    "descriptionEn": "Why do the orders always pile up on my shift… and only on my shift?"
+    "descriptionEn": "Why do the orders always pile up on my shift… and only on my shift?",
+    "descriptionKo": "왜 꼭 제가 근무할 때만 주문이 폭주하는 걸까요……"
   },
   {
     "id": "ff77835c918e38ff",
@@ -126,6 +140,7 @@
     "title": "酒保空影",
     "ja": "バーテンダーの空影",
     "en": "Sorakage Behind the Bar",
+    "ko": "바텐더 코인",
     "artist": "鹤川",
     "url": "https://www.mihuashi.com/profiles/552423",
     "date": "2026-08-24",
@@ -133,7 +148,8 @@
     "tags": "空影, Plum",
     "description": "要不要来点什么呢~？ 今天的Pickup是……",
     "descriptionJa": "何にしますか〜？ 本日のおすすめは……",
-    "descriptionEn": "What can I get you? Today’s special is…"
+    "descriptionEn": "What can I get you? Today’s special is…",
+    "descriptionKo": "뭘로 드릴까요~? 오늘의 추천 메뉴는……"
   },
   {
     "id": "ead09d5db06aa7a1",
@@ -143,6 +159,7 @@
     "title": "张牙舞爪",
     "ja": "がおーっ！",
     "en": "Claws Out!",
+    "ko": "크아앙!",
     "artist": "晚林",
     "url": "https://space.bilibili.com/1040340943",
     "date": "2026-10-24",
@@ -150,7 +167,8 @@
     "tags": "空影, Plum",
     "description": "毫无威慑力的威慑动作（",
     "descriptionJa": "全然怖くない威嚇ポーズ…",
-    "descriptionEn": "My fiercest pose! Nobody’s scared…"
+    "descriptionEn": "My fiercest pose! Nobody’s scared…",
+    "descriptionKo": "잔뜩 위협해 봤는데 하나도 안 무섭죠 ㅋㅋ"
   },
   {
     "id": "f11116fa01fcb3e9",
@@ -160,6 +178,7 @@
     "title": "2607BW团建纪念",
     "ja": "BWのみんなで集まった記念に · 2607",
     "en": "BW Team Outing · 2607",
+    "ko": "BW 단체 나들이 기념 · 2607",
     "artist": "响尾喵",
     "url": "https://www.mihuashi.com/profiles/2080807",
     "date": "2026-11-16",
@@ -167,7 +186,8 @@
     "tags": "",
     "description": "我们联合！ 一次珍贵的记忆，一台一直在加班的电脑（",
     "descriptionJa": "みんな集合！ 大切な思い出と、ずっと残業してたパソコンが一台……",
-    "descriptionEn": "Team, assemble! One precious memory and one computer that never got to clock out…"
+    "descriptionEn": "Team, assemble! One precious memory and one computer that never got to clock out…",
+    "descriptionKo": "다 같이 뭉치자! 소중한 추억 하나, 끝없이 야근한 컴퓨터 한 대…"
   },
   {
     "id": "9a3650a009058cd2",
@@ -177,6 +197,7 @@
     "title": "2025-趴-生日贺图",
     "ja": "お誕生日イラスト · 趴 · 2025",
     "en": "Birthday Art · 趴 · 2025",
+    "ko": "생일 축전 · 趴 · 2025",
     "artist": "响尾喵",
     "url": "https://www.mihuashi.com/profiles/2080807",
     "date": "2025-11-30",
@@ -184,7 +205,8 @@
     "tags": "空影, Q版, Chiffon",
     "description": "理论上送的是小蛋糕，但是不要一直盯着我看啊~我才不是食物！",
     "descriptionJa": "プレゼントは小さなケーキのはずなんだけど… そんなにこっちを見ないでよ〜！ 私は食べ物じゃないよ！",
-    "descriptionEn": "The little cake is supposed to be the gift, so why are you staring at me? I’m not on the menu!"
+    "descriptionEn": "The little cake is supposed to be the gift, so why are you staring at me? I’m not on the menu!",
+    "descriptionKo": "선물은 분명 작은 케이크인데 왜 자꾸 저를 빤히 보세요~ 전 먹는 게 아니라고요!"
   },
   {
     "id": "2049e92ba12edf84",
@@ -194,6 +216,7 @@
     "title": "小只空影",
     "ja": "ちび空影",
     "en": "Chibi Sorakage",
+    "ko": "꼬마 코인",
     "artist": "响尾喵",
     "url": "https://www.mihuashi.com/profiles/2080807",
     "date": "2025-05-30",
@@ -201,7 +224,8 @@
     "tags": "空影, Chiffon, Q版",
     "description": "Q版空影~拿来当QQ背景用正合适w",
     "descriptionJa": "ちび空影〜！ QQの背景にぴったりだねｗ",
-    "descriptionEn": "A tiny little Sorakage~ Just right for my QQ wallpaper!"
+    "descriptionEn": "A tiny little Sorakage~ Just right for my QQ wallpaper!",
+    "descriptionKo": "쪼꼬미 코인~ QQ 배경화면으로 쓰기 딱 좋아요 ㅎㅎ"
   },
   {
     "id": "e9b008b56263f34b",
@@ -211,6 +235,7 @@
     "title": "空影展示小蛋糕",
     "ja": "空影のちいさなケーキ自慢",
     "en": "Sorakage Shows Off a Little Cake",
+    "ko": "작은 케이크를 자랑하는 코인",
     "artist": "猹尾",
     "url": "https://www.mihuashi.com/profiles/804859",
     "date": "",
@@ -218,7 +243,8 @@
     "tags": "空影, Q版, Plum",
     "description": "哼哼~想不想尝尝美味的蛋糕？",
     "descriptionJa": "ふふん、おいしいケーキをひと口いかが？",
-    "descriptionEn": "Hehe, want a bite of this delicious cake?"
+    "descriptionEn": "Hehe, want a bite of this delicious cake?",
+    "descriptionKo": "후훗~ 이 맛있는 케이크, 한 입 먹어 볼래요?"
   },
   {
     "id": "09b7a694267c56a6",
@@ -228,6 +254,7 @@
     "title": "2026茳枫生日贺图",
     "ja": "茳枫さんのお誕生日イラスト · 2026",
     "en": "Birthday Art for 茳枫 · 2026",
+    "ko": "茳枫 생일 축전 · 2026",
     "artist": "鹤川",
     "url": "https://www.mihuashi.com/profiles/552423",
     "date": "2026-03-08",
@@ -235,7 +262,8 @@
     "tags": "空影, 茳枫, Plum",
     "description": "茳枫生日快乐~我约的贺图里面当然要有我w！",
     "descriptionJa": "茳枫さん、お誕生日おめでとう〜！ 私が頼んだお祝いイラストだもん、もちろん私もいるよｗ",
-    "descriptionEn": "Happy birthday, 茳枫! I commissioned the birthday art, so of course I’m in it too!"
+    "descriptionEn": "Happy birthday, 茳枫! I commissioned the birthday art, so of course I’m in it too!",
+    "descriptionKo": "茳枫, 생일 축하해요~ 제가 신청한 생일 축전이니까 당연히 저도 나와야죠! ㅋㅋ"
   },
   {
     "id": "89119bca21fa9e42",
@@ -245,6 +273,7 @@
     "title": "泳装空影2507C",
     "ja": "水着の空影 · 2507C",
     "en": "Sorakage in a Swimsuit · 2507C",
+    "ko": "수영복 차림의 코인 · 2507C",
     "artist": "情深深雨萌萌",
     "url": "https://www.mihuashi.com/profiles/3243118",
     "date": "2025-07-24",
@@ -252,7 +281,8 @@
     "tags": "空影, Chiffon, 泳装",
     "description": "夏天是草莓气泡水的味道！",
     "descriptionJa": "夏っていちごソーダの味がする！",
-    "descriptionEn": "Summer tastes like strawberry soda!"
+    "descriptionEn": "Summer tastes like strawberry soda!",
+    "descriptionKo": "여름은 딸기 소다 맛!"
   },
   {
     "id": "cd61066e6de6ea0e",
@@ -262,6 +292,7 @@
     "title": "泳装空影2508C",
     "ja": "水着の空影 · 2508C",
     "en": "Sorakage in a Swimsuit · 2508C",
+    "ko": "수영복 차림의 코인 · 2508C",
     "artist": "鹤川",
     "url": "https://www.mihuashi.com/profiles/552423",
     "date": "2025-08-24",
@@ -269,7 +300,8 @@
     "tags": "空影, 泳装, Chiffon",
     "description": "泳装~当然是要配游泳圈！\n原图是透明底的，仅使用Astra生成了背景，所以不算AI绘图！",
     "descriptionJa": "水着といえば、やっぱり浮き輪だよね！\n元のイラストは背景透過で、Astraで生成したのは背景だけだから、AIイラストにはカウントしません！",
-    "descriptionEn": "What’s a swimsuit without a floatie?\nThe original had a transparent background, and I only used Astra to generate the backdrop, so I’m not counting this as AI art!"
+    "descriptionEn": "What’s a swimsuit without a floatie?\nThe original had a transparent background, and I only used Astra to generate the backdrop, so I’m not counting this as AI art!",
+    "descriptionKo": "수영복엔 역시 튜브가 빠질 수 없죠~!\n원본은 배경이 투명해서 Astra로 배경만 만들었어요! 그러니까 AI 그림은 아닌 걸로!"
   },
   {
     "id": "13f0d6f065aa457e",
@@ -279,6 +311,7 @@
     "title": "涩谷空影",
     "ja": "渋谷の空影",
     "en": "Sorakage in Shibuya",
+    "ko": "시부야의 코인",
     "artist": "风小黑",
     "url": "https://www.pixiv.net/users/24633861",
     "date": "2025-11-22",
@@ -286,7 +319,8 @@
     "tags": "空影, Chocolat",
     "description": "夕阳下的涩谷很美丽吧~",
     "descriptionJa": "夕暮れの渋谷、きれいでしょ〜？",
-    "descriptionEn": "Isn’t Shibuya beautiful at sunset?"
+    "descriptionEn": "Isn’t Shibuya beautiful at sunset?",
+    "descriptionKo": "노을이 물든 시부야, 정말 예쁘죠~"
   },
   {
     "id": "e6c1754ac7231ce9",
@@ -296,6 +330,7 @@
     "title": "海边“游玩”",
     "ja": "海辺で「お遊び」",
     "en": "“Playing” at the Beach",
+    "ko": "바닷가에서 ‘놀기’",
     "artist": "おわさき",
     "url": "https://www.pixiv.net/users/9789646",
     "date": "2026-02-23",
@@ -303,7 +338,8 @@
     "tags": "空影, 冰块子, Chocolat",
     "description": "和冰块一起玩！",
     "descriptionJa": "冰块と一緒に遊んだよ！",
-    "descriptionEn": "Having fun with 冰块!"
+    "descriptionEn": "Having fun with 冰块!",
+    "descriptionKo": "冰块 님이랑 같이 놀아요!"
   },
   {
     "id": "ec1e74ac8449a1de",
@@ -313,6 +349,7 @@
     "title": "泳装空影狐",
     "ja": "水着のキツネ、空影",
     "en": "Sorakage, a Fox in a Swimsuit",
+    "ko": "수영복을 입은 여우 코인",
     "artist": "晚林",
     "url": "https://x.com/wanl1n",
     "date": "2025-08-20",
@@ -320,7 +357,8 @@
     "tags": "空影, Chocolat",
     "description": "我说是狐狸就是狐狸！",
     "descriptionJa": "私がキツネって言ったらキツネなの！",
-    "descriptionEn": "If I say I’m a fox, I’m a fox!"
+    "descriptionEn": "If I say I’m a fox, I’m a fox!",
+    "descriptionKo": "제가 여우라고 하면 여우인 거예요!"
   },
   {
     "id": "ae45cb11e0102bc3",
@@ -330,6 +368,7 @@
     "title": "2025旅游纪念",
     "ja": "太原旅行の思い出 · 2025",
     "en": "Memories of Taiyuan · 2025",
+    "ko": "타이위안 여행 기념 · 2025",
     "artist": "",
     "url": "",
     "date": "2025-05-23",
@@ -337,7 +376,8 @@
     "tags": "",
     "description": "一起去了太原旅游，户外露营感觉好棒！\n以后有机会的话还想再来一次呢……",
     "descriptionJa": "一緒に太原へ旅行に行ってきたよ！ キャンプ、すごく楽しかった！\nまた機会があったら行きたいなあ……",
-    "descriptionEn": "We went to Taiyuan together and had so much fun camping!\nI’d love to go back someday…"
+    "descriptionEn": "We went to Taiyuan together and had so much fun camping!\nI’d love to go back someday…",
+    "descriptionKo": "다 같이 타이위안으로 여행을 갔어요! 야외에서 캠핑하는 게 정말 좋았어요~\n기회가 되면 꼭 한 번 더 가고 싶네요……"
   },
   {
     "id": "3a083837c4db7db3",
@@ -347,6 +387,7 @@
     "title": "冰块画的美味空影",
     "ja": "冰块が描いたおいしそうな空影",
     "en": "A Tasty Sorakage by 冰块",
+    "ko": "冰块 님이 그린 맛있는 코인",
     "artist": "冰块子",
     "url": "https://space.bilibili.com/419777948",
     "date": "2025-05-31",
@@ -354,7 +395,8 @@
     "tags": "",
     "description": "冰块子老师画的太美味了~好好吃ww",
     "descriptionJa": "冰块子さんが描いてくれた空影、おいしそうすぎる〜！ もぐもぐｗ",
-    "descriptionEn": "冰块子 made me look good enough to eat~ Yum!"
+    "descriptionEn": "冰块子 made me look good enough to eat~ Yum!",
+    "descriptionKo": "冰块子 님이 너무 맛있게 그려 주셨어요~ 냠냠 ㅋㅋ"
   },
   {
     "id": "7ea040c84d36bc5c",
@@ -364,6 +406,7 @@
     "title": "2026生日贺图-晚林",
     "ja": "お誕生日イラスト · 晚林 · 2026",
     "en": "Birthday Art · 晚林 · 2026",
+    "ko": "생일 축전 · 晚林 · 2026",
     "artist": "晚林",
     "url": "https://x.com/wanl1n",
     "date": "2026-01-29",
@@ -371,7 +414,8 @@
     "tags": "空影, Chiffon, Chocolat",
     "description": "晚林老师！画的好棒ww",
     "descriptionJa": "晚林さん！ すっごく素敵に描いてくれてありがとう〜！",
-    "descriptionEn": "晚林, you did such an amazing job on this one!"
+    "descriptionEn": "晚林, you did such an amazing job on this one!",
+    "descriptionKo": "晚林 님! 정말 멋지게 그려 주셨어요 ㅎㅎ"
   },
   {
     "id": "ce71bdf556ab3706",
@@ -381,6 +425,7 @@
     "title": "2026生日贺图-趴",
     "ja": "お誕生日イラスト · 趴 · 2026",
     "en": "Birthday Art · 趴 · 2026",
+    "ko": "생일 축전 · 趴 · 2026",
     "artist": "",
     "url": "",
     "date": "2026-01-29",
@@ -388,7 +433,8 @@
     "tags": "空影, Chiffon",
     "description": "感谢趴老师的赠图！关注趴老师谢谢喵~\nhttps://space.bilibili.com/20548886",
     "descriptionJa": "趴さん、素敵なイラストをありがとう！ 趴さんのフォローもよろしくにゃ〜\nhttps://space.bilibili.com/20548886",
-    "descriptionEn": "Thanks for the birthday art, 趴! Give 趴 a follow, pretty please~ Meow!\nhttps://space.bilibili.com/20548886"
+    "descriptionEn": "Thanks for the birthday art, 趴! Give 趴 a follow, pretty please~ Meow!\nhttps://space.bilibili.com/20548886",
+    "descriptionKo": "趴 님, 그림 선물 고마워요! 趴 님 팔로우도 부탁한다냥~\nhttps://space.bilibili.com/20548886"
   },
   {
     "id": "8d5cf0f399d4f8c3",
@@ -398,6 +444,7 @@
     "title": "2026生日贺图-南瓜派",
     "ja": "お誕生日イラスト · 南瓜派 · 2026",
     "en": "Birthday Art · 南瓜派 · 2026",
+    "ko": "생일 축전 · 南瓜派 · 2026",
     "artist": "米画师@熊野P",
     "url": "",
     "date": "2026-01-29",
@@ -405,7 +452,8 @@
     "tags": "空影, Chiffon",
     "description": "感谢南瓜派老师的赠图！关注派派谢谢喵~\nhttps://space.bilibili.com/149749234",
     "descriptionJa": "南瓜派さん、素敵なイラストをありがとう！ 派派のフォローもよろしくにゃ〜\nhttps://space.bilibili.com/149749234",
-    "descriptionEn": "Thanks for the birthday art, 南瓜派! Go give 派派 a follow, meow~\nhttps://space.bilibili.com/149749234"
+    "descriptionEn": "Thanks for the birthday art, 南瓜派! Go give 派派 a follow, meow~\nhttps://space.bilibili.com/149749234",
+    "descriptionKo": "南瓜派 님, 그림 선물 고마워요! 派派 님 팔로우도 부탁한다냥~\nhttps://space.bilibili.com/149749234"
   },
   {
     "id": "0162b1d258a0c6c4",
@@ -415,6 +463,7 @@
     "title": "2026生日贺图-茳枫",
     "ja": "お誕生日イラスト · 茳枫 · 2026",
     "en": "Birthday Art · 茳枫 · 2026",
+    "ko": "생일 축전 · 茳枫 · 2026",
     "artist": "",
     "url": "",
     "date": "2026-01-29",
@@ -422,7 +471,8 @@
     "tags": "空影, Chiffon",
     "description": "哇，是茳枫送的生日贺图，非常狐狸~！\n关注茳枫喵谢谢喵~\nhttps://space.bilibili.com/281210736",
     "descriptionJa": "わあ、茳枫からの誕生日プレゼントだ！ すっごくキツネっぽい〜！\n茳枫のフォローもよろしくにゃ〜\nhttps://space.bilibili.com/281210736",
-    "descriptionEn": "Look what 茳枫 got me for my birthday! So much fox energy~\nGive 茳枫 a follow, meow~\nhttps://space.bilibili.com/281210736"
+    "descriptionEn": "Look what 茳枫 got me for my birthday! So much fox energy~\nGive 茳枫 a follow, meow~\nhttps://space.bilibili.com/281210736",
+    "descriptionKo": "와, 茳枫 님이 선물해 준 생일 축전이에요! 여우 느낌이 물씬 나죠~!\n茳枫 님도 팔로우해 달라냥~ 고맙다냥~\nhttps://space.bilibili.com/281210736"
   },
   {
     "id": "857a65f25f7afc68",
@@ -432,6 +482,7 @@
     "title": "2026生日贺图-豪豪",
     "ja": "お誕生日イラスト · 豪豪 · 2026",
     "en": "Birthday Art · 豪豪 · 2026",
+    "ko": "생일 축전 · 豪豪 · 2026",
     "artist": "米画师@绿茶刨冰",
     "url": "",
     "date": "2026-01-28",
@@ -439,7 +490,8 @@
     "tags": "空影, Chocolat",
     "description": "感谢豪豪的赠图！关注豪豪喵谢谢喵~\nhttps://space.bilibili.com/2009218067",
     "descriptionJa": "豪豪、イラストのプレゼントありがとう！ 豪豪のフォローもよろしくにゃ〜\nhttps://space.bilibili.com/2009218067",
-    "descriptionEn": "Thanks for the birthday art, 豪豪! Give 豪豪 a follow, meow~\nhttps://space.bilibili.com/2009218067"
+    "descriptionEn": "Thanks for the birthday art, 豪豪! Give 豪豪 a follow, meow~\nhttps://space.bilibili.com/2009218067",
+    "descriptionKo": "豪豪 님, 그림 선물 고마워요! 豪豪 님도 팔로우해 달라냥~ 고맙다냥~\nhttps://space.bilibili.com/2009218067"
   },
   {
     "id": "ca6a2e4e0905ce08",
@@ -449,6 +501,7 @@
     "title": "2026生日空影2",
     "ja": "空影の誕生日 · 2026 その2",
     "en": "Sorakage’s Birthday · 2026, Part 2",
+    "ko": "코인의 생일 · 2026 두 번째 그림",
     "artist": "つつちゃ",
     "url": "https://x.com/tutsucha",
     "date": "2026-01-23",
@@ -456,7 +509,8 @@
     "tags": "空影, Plum",
     "description": "同样是生日贺图~找つつちゃ老师画的，也很可爱！",
     "descriptionJa": "こちらも誕生日イラスト〜！ つつちゃさんにお願いした一枚で、こっちもかわいい！",
-    "descriptionEn": "Another birthday commission~ I asked つつちゃ to draw this one, and it’s just as cute!"
+    "descriptionEn": "Another birthday commission~ I asked つつちゃ to draw this one, and it’s just as cute!",
+    "descriptionKo": "이것도 생일 축전이에요~ 이번엔 つつちゃ 님께 부탁드렸는데 역시 귀엽죠!"
   },
   {
     "id": "c9ac93df45d6233f",
@@ -466,6 +520,7 @@
     "title": "2026生日空影",
     "ja": "空影の誕生日 · 2026",
     "en": "Sorakage’s Birthday · 2026",
+    "ko": "코인의 생일 · 2026",
     "artist": "のあめむ",
     "url": "https://x.com/noamem_",
     "date": "2026-01-20",
@@ -473,7 +528,8 @@
     "tags": "空影, Plum, 蛋糕",
     "description": "生日图之一~\n快过生日了所以紧急找画师约的稿x\n有点潦草但还是很好看~",
     "descriptionJa": "誕生日イラストの一枚だよ〜\n誕生日がもうすぐだって気づいて、慌ててお願いしたんだｗ\nちょっとラフだけど、やっぱり素敵〜",
-    "descriptionEn": "One of my birthday pictures~\nMy birthday was just around the corner, so I put in a last-minute commission\nIt’s a little rough around the edges, but I love how it turned out!"
+    "descriptionEn": "One of my birthday pictures~\nMy birthday was just around the corner, so I put in a last-minute commission\nIt’s a little rough around the edges, but I love how it turned out!",
+    "descriptionKo": "생일 그림 중 하나예요~\n생일이 코앞이라 부랴부랴 커미션을 신청했어요 ㅋㅋ\n조금 거친 느낌이 남아 있어도 정말 예뻐요~"
   },
   {
     "id": "84497283eb575a25",
@@ -483,6 +539,7 @@
     "title": "泳装空影2025",
     "ja": "水着の空影 · 2025",
     "en": "Sorakage in a Swimsuit · 2025",
+    "ko": "수영복 차림의 코인 · 2025",
     "artist": "のあめむ",
     "url": "https://x.com/noamem_",
     "date": "2025-08-25",
@@ -490,7 +547,8 @@
     "tags": "空影, 泳装, Chiffon, Chocolat",
     "description": "夏天！海！泳装！\n这次也是追星成功~のあめむ老师也是我在《兽娘动物园》时代就很喜欢的一位画师~下次继续约ww",
     "descriptionJa": "夏！ 海！ 水着！\n今回も憧れの絵師さんに描いてもらえたよ〜！ 『けものフレンズ』の頃から、のあめむさんの絵が大好きで、またお願いしたいなｗ",
-    "descriptionEn": "Summer! The sea! Swimsuits!\nI got to commission のあめむ, one of my favorite artists since the Kemono Friends days~ I’d love to do it again!"
+    "descriptionEn": "Summer! The sea! Swimsuits!\nI got to commission のあめむ, one of my favorite artists since the Kemono Friends days~ I’d love to do it again!",
+    "descriptionKo": "여름! 바다! 수영복!\n이번에도 성덕이 됐어요~ 『케모노 프렌즈』 때부터 좋아하던 のあめむ 님께 그림을 부탁드렸거든요! 다음에도 또 신청해야지 ㅎㅎ"
   },
   {
     "id": "5d39e5cebebfc037",
@@ -500,6 +558,7 @@
     "title": "私服空影",
     "ja": "私服の空影",
     "en": "Sorakage in Casual Clothes",
+    "ko": "사복 차림의 코인",
     "artist": "つつちゃ",
     "url": "https://x.com/tutsucha",
     "date": "2025-08-22",
@@ -507,7 +566,8 @@
     "tags": "空影, Chiffon",
     "description": "普通可爱的普通空影，但是衣服不普通~",
     "descriptionJa": "いつも通りかわいい、いつも通りの空影だよ！ でも服はちょっと特別〜",
-    "descriptionEn": "Just my usual cute self, but the outfit’s a little special~"
+    "descriptionEn": "Just my usual cute self, but the outfit’s a little special~",
+    "descriptionKo": "평소처럼 평범하고 귀여운 코인이에요~ 옷은 평범하지 않지만요!"
   },
   {
     "id": "f0b2eadfc2db1a70",
@@ -516,6 +576,7 @@
     "title": "水手服空影",
     "ja": "セーラー服の空影",
     "en": "Sorakage in a Sailor Uniform",
+    "ko": "세일러복을 입은 코인",
     "artist": "R3",
     "url": "https://x.com/Ransu_33",
     "date": "2025-06-28",
@@ -529,6 +590,7 @@
     "title": "不知道在做什么的空影",
     "ja": "何をしてるのかわからない空影",
     "en": "What’s Sorakage Up To?",
+    "ko": "코인, 지금 뭐 하는 거야?",
     "artist": "おわさき",
     "url": "https://www.pixiv.net/users/9789646",
     "date": "2025-06-21",
@@ -543,6 +605,7 @@
     "title": "巧克力空影",
     "ja": "ショコラ空影",
     "en": "Sorakage · Chocolat",
+    "ko": "코인 · Chocolat",
     "artist": "こめりな",
     "url": "https://x.com/komerina_i",
     "date": "2025-05-15",
@@ -556,6 +619,7 @@
     "title": "双人空影",
     "ja": "空影がふたり",
     "en": "Two Sorakages",
+    "ko": "코인이 둘!",
     "artist": "あるるも",
     "url": "https://www.pixiv.net/users/79353378",
     "date": "2024-08-31",
@@ -569,6 +633,7 @@
     "title": "赛博空影",
     "ja": "サイバー空影",
     "en": "Cyber Sorakage",
+    "ko": "사이버 코인",
     "artist": "ちー(*ﾟーﾟ)",
     "url": "https://www.pixiv.net/users/840010",
     "date": "2023-12-16",
@@ -582,6 +647,7 @@
     "title": "空影karin（经典版）",
     "ja": "空影のKarin（クラシック版）",
     "en": "Classic Sorakage · Karin",
+    "ko": "클래식 코인 · Karin",
     "artist": "めがてる",
     "url": "https://x.com/M_terU116",
     "date": "2023-05-29",
@@ -595,6 +661,7 @@
     "title": "空影常服",
     "ja": "いつもの服の空影",
     "en": "Sorakage’s Everyday Outfit",
+    "ko": "코인의 평상복",
     "artist": "こめりな",
     "url": "https://x.com/komerina_i",
     "date": "2024-12-18",

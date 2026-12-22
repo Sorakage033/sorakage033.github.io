@@ -26,7 +26,8 @@ main { width: min(91%, 1440px); margin: 0 auto; flex: 1; }
   display: flex; align-items: center; gap: 12px;
   font: 700 clamp(10px, 1vw, 13px)/1.4 Arial, sans-serif; letter-spacing: .18em; color: var(--blue);
 }
-.eyebrow span { height: 1px; width: 28px; background: currentColor; }
+.eyebrow .divider { height: 1px; width: 28px; background: currentColor; }
+.eyebrow:lang(ko) { font-family: inherit; letter-spacing: .08em; }
 .eyebrow svg { height: 20px; fill: var(--character-blue); }
 h1 {
   color: var(--rose); font-size: clamp(40px, 4.6vw, 76px); line-height: 1.24;

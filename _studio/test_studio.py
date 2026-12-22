@@ -56,6 +56,23 @@ class GalleryTest(unittest.TestCase):
             self.assertEqual(self.catalog.items(), [original])
             process.assert_not_called()
 
+    def test_korean_translation(self):
+        original = dict(id="0123456789abcdef", width=800, height=600, **clean(META))
+        write_json(self.catalog.manifest, [original])
+        item_id = original["id"]
+        with patch("catalog.process") as process:
+            self.catalog.save(dict(id=item_id, ko=" 여름 ", descriptionKo="바다!\r\n수영복!"), None)
+            self.catalog.save(dict(id=item_id, en="Summer"), None)
+            item = self.catalog.items()[0]
+            self.assertEqual(item["ko"], "여름")
+            self.assertEqual(item["descriptionKo"], "바다!\n수영복!")
+            self.catalog.save(dict(id=item_id, ko="", descriptionKo=""), None)
+            self.assertEqual(self.catalog.items(), [dict(original, ko="", en="Summer")])
+            process.assert_not_called()
+        for bad in ({"ko": "하" * 101}, {"descriptionKo": "늘" * 501}):
+            with self.assertRaises(ValueError):
+                clean({**META, **bad})
+
     def test_description_limits(self):
         self.assertEqual(clean({**META, "description": "空" * 500})["description"], "空" * 500)
         for value in ("空" * 501, None, ["test"], "test\x00"):

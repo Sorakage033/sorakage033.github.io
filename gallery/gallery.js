@@ -1,4 +1,4 @@
-import { initLanguage } from "/assets/language.js?v=5";
+import { initLanguage } from "/assets/language.js?v=6";
 import { artworkTags } from "/assets/tags.js";
 
 const copy = {
@@ -25,6 +25,7 @@ const copy = {
     count: n => "全" + n + "点", prev: "前の作品", next: "次の作品", close: "閉じる", zoom: "拡大", fit: "全体を表示",
   },
   en: {
+    owner: "Sorakage", collection: "ART COLLECTION",
     title: "Art Gallery", intro: "Every artist brings out a different side of me",
     empty: "I’m still putting the gallery together, so check back soon!", back: "Back to homepage",
     displayOnly: "For display only", permission: "Do not repost, republish, or include these images in AI training datasets",
@@ -34,6 +35,18 @@ const copy = {
     all: "All", illustration: "Illustrations", portrait: "Profile pictures", chibi: "Chibi", design: "Character sheets", other: "Other",
     artist: "All artists", year: "All years", sort: "Sort order", random: "Random", latest: "Newest first", oldest: "Oldest first",
     count: n => n === 1 ? "1 piece" : n + " pieces", prev: "Previous artwork", next: "Next artwork", close: "Close", zoom: "Zoom in", fit: "Fit to window",
+  },
+  ko: {
+    owner: "코인", collection: "작품 모음",
+    title: "갤러리", intro: "작가님마다 조금씩 다르게 그려 주신 코인의 모습을 만나 보세요",
+    empty: "작품을 정리하고 있어요! 다음에 또 놀러 와 주세요", back: "홈으로 돌아가기",
+    displayOnly: "감상 전용 이미지", permission: "전재·재게시 및 AI 학습용 데이터셋 수록을 금지합니다",
+    credit: "저를 그려 주신 모든 작가님께 감사드려요!",
+    loading: "작품을 불러오는 중…", failed: "작품을 불러오지 못했어요! 페이지를 새로고침해 주세요", reset: "필터 초기화",
+    reveal: "작품 보기",
+    all: "전체", illustration: "일러스트", portrait: "프로필 사진", chibi: "SD 캐릭터", design: "설정화", other: "기타",
+    artist: "전체 작가", year: "전체 연도", sort: "정렬 방식", random: "랜덤", latest: "최신순", oldest: "오래된순",
+    count: n => `작품 ${n}점`, prev: "이전 작품", next: "다음 작품", close: "닫기", zoom: "확대", fit: "화면에 맞추기",
   },
 };
 const $ = selector => document.querySelector(selector);
@@ -45,14 +58,15 @@ const randomFirstId = "a1c23070088ab89a"; // こめりな · 空影常服
 let lang, text, works, ordered, filtered, active, category = "all", failed = false;
 const title = item => item[lang] || item.title;
 const tagTranslations = new Map([
-  ["空影", { en: "Sorakage" }],
-  ["Q版", { ja: "ミニキャラ", en: "Chibi" }],
-  ["泳装", { ja: "水着", en: "Swimwear" }],
-  ["蛋糕", { ja: "ケーキ", en: "Cake" }],
-  ["常服", { ja: "普段着", en: "Everyday wear" }],
+  ["空影", { en: copy.en.owner, ko: copy.ko.owner }],
+  ["Q版", { ja: "ミニキャラ", en: "Chibi", ko: "SD" }],
+  ["泳装", { ja: "水着", en: "Swimwear", ko: "수영복" }],
+  ["蛋糕", { ja: "ケーキ", en: "Cake", ko: "케이크" }],
+  ["常服", { ja: "普段着", en: "Everyday wear", ko: "평상복" }],
 ]);
+const descriptionFields = { "zh-CN": "description", ja: "descriptionJa", en: "descriptionEn", ko: "descriptionKo" };
 function description(item) {
-  const translated = lang === "ja" ? item.descriptionJa : lang === "en" ? item.descriptionEn : "";
+  const translated = item[descriptionFields[lang]];
   const value = translated?.trim() || item.description?.trim() || "";
   // Omit a single final period on each line, keeping ellipses and embedded dots.
   return value.replace(/(^|[^.。．])[.。．](?=[ \t]*$)/gm, "$1");
@@ -160,7 +174,12 @@ function options(select, values, label) {
 function render(language) {
   lang = language;
   text = copy[lang];
-  document.title = text.title + " · " + (lang === "en" ? "Sorakage" : "空影");
+  document.title = text.title + " · " + (text.owner ?? "空影");
+  const brand = lang === "ko" ? copy.ko : copy.en;
+  $(".nav-logo-img").alt = brand.owner;
+  $(".eyebrow").lang = lang === "ko" ? "ko" : "en";
+  $("#collection-owner").textContent = brand.owner;
+  $("#collection-label").textContent = brand.collection;
   $('meta[name="description"]').content = text.intro;
   $("#dismiss-usage").setAttribute("aria-label", text.close);
   for (const node of document.querySelectorAll("[data-copy]")) node.textContent = text[node.dataset.copy];
